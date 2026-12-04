@@ -1,0 +1,419 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{polish}
+\setotherlanguage[variant=ancient]{greek}
+
+\setmainfont{TeX Gyre Pagella}
+\newfontfamily\greekfont[Script=Greek]{CMU Serif}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+% Konfiguracja żywej paginy
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Trzecia Księga Machabejska}
+\fancyhead[R]{\small\itshape \leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Styl nagłówków rozdziałów i sekcji
+\titleformat{\section}{\large\bfseries\centering}{}{0pt}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+
+\newcommand{\w}[1]{\textsuperscript{\textbf{#1}}\,}
+\newcommand{\rozdzial}[1]{%
+    \section*{Rozdział #1}%
+    \markboth{Rozdział #1}{Rozdział #1}%
+}
+
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0.3em}
+
+\begin{document}
+
+% ============================================================
+% STRONA TYTUŁOWA
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{2.5cm}
+
+    \rule{0.55\textwidth}{0.8pt}\\[3pt]
+    \rule{0.35\textwidth}{0.4pt}
+
+    \vspace{2.2cm}
+    {\scshape\large Pismo międzytestamentalne}\\[1.8em]
+    {\Huge\bfseries Trzecia Księga\\ Machabejska}\\[1.2em]
+    {\large\itshape Przekład z języka greckiego\\[0.3em] wraz ze wstępem i przypisami}
+
+    \vspace{2.0cm}
+    \rule{3cm}{0.4pt}\quad$\diamond$\quad\rule{3cm}{0.4pt}
+
+    \vfill
+    {\small\scshape Wydanie robocze • tekst według Septuaginty}\\[0.4em]
+    {\small 2026}
+
+    \vspace{1.2cm}
+    \rule{0.35\textwidth}{0.4pt}\\[3pt]
+    \rule{0.55\textwidth}{0.8pt}
+\end{titlepage}
+
+% ============================================================
+% WSTĘP
+% ============================================================
+\section*{Wstęp}
+\markboth{Wstęp}{Wstęp}
+
+\subsection*{1. Tytuł, autorstwo i czas powstania}
+
+\noindent
+Tytuł \emph{Trzecia Księga Machabejska} (3~Mch) bywa mylący, ponieważ utwór nie opowiada o powstaniu Judy Machabeusza i jego braci przeciwko Seleucydom w latach 167–160 przed Chr. Akcja księgi rozgrywa się kilkadziesiąt lat wcześniej — około 217~r. przed Chr. — w Egipcie rządzonym przez dynastię Ptolemeuszy. Do zbioru pism greckiej Biblii (Septuaginty, m.in. w~Kodeksie Aleksandryjskim z~V~w.) włączono ją i zestawiono z księgami machabejskimi ze względu na pokrewieństwo tematyczne: oba nurty opisują zderzenie pobożnych Żydów wiernych Prawu Mojżeszowemu z brutalną próbą narzucenia kultu pogańskiego przez hellenistycznego monarchę oraz cudowne ocalenie wspólnoty.
+
+Księga została napisana od razu po grecku (nie jest tłumaczeniem z hebrajskiego ani aramejskiego) przez wykształconego Żyda z diaspory egipskiej, najprawdopodobniej w Aleksandrii. Świadczy o tym wyszukana, kunsztowna greka, bogate słownictwo retoryczne, znajomość ptolemejskiej etykiety dworskiej oraz realiów administracji egipskiej. Czas powstania jest przedmiotem dyskusji uczonych: część badaczy datuje utwór na okres późnoptolemejski (koniec II lub I~w. przed Chr.), inni zaś na początki panowania rzymskiego w Egipcie (przełom er lub czasy Kaliguli, ok. 38–41 po Chr.), wskazując na echa rzymskiego spisu pogłównego (\textgreek{λαογραφία}) oraz napięć wokół praw obywatelskich Żydów aleksandryjskich.
+
+\subsection*{2. Kontekst historyczny i kulturowy}
+
+\noindent
+Ramą historyczną księgi jest rzeczywisty konflikt między Ptolemeuszem IV Filopatorem (221–204 przed Chr.) a władcą imperium Seleucydów Antiochem III Wielkim o kontrolę nad Celesyrią i Palestyną (czwarta wojna syryjska). Rozstrzygająca bitwa pod Rafią (217 przed Chr.), opisana w 1.~rozdziale, znajduje potwierdzenie w źródłach świeckich, zwłaszcza w \emph{Dziejach} greckiego historyka Polibiusza (księga~V). Zgadza się nawet wiele szczegółów: obecność Arsinoe~III (siostry i żony króla), jej dramatyczne przemowy do wojska w chwili kryzysu bitwy, a także nocny zamach na namiot królewski przeprowadzony przez Teodota (Etolczyka, który przeszedł ze służby ptolemejskiej do Antiocha), udaremniony przez pomyłkę w ciemnościach.
+
+Dalsze wydarzenia z Jerozolimy i Aleksandrii mają natomiast charakter literackiej opowieści budującej (gatunku zbliżonego do greckiej Księgi Estery, Księgi Judyty czy pewnych partii 2~Księgi Machabejskiej). Ptolemeusz IV rzeczywiście wykazywał szczególne przywiązanie do kultu Dionizosa i starał się wzmacniać ideologię dynastyczną wokół tego bóstwa (stąd motyw piętnowania liściem bluszczu w~2,29). W tle pobrzmiewają realne dylematy diaspory aleksandryjskiej: jak zachować odrębność religijną (przepisy pokarmowe, zakaz bałwochwalstwa), pozostając jednocześnie lojalnymi poddanymi lub żołnierzami monarchii hellenistycznej? Autor ukazuje pobożnych Żydów jako wzorowych i wiernych obywateli (3,3–5; 6,25–26), którzy jednak za żadną cenę nie przekroczą granicy apostazji.
+
+\subsection*{3. Trudniejsze fragmenty i specyfika przekładu}
+
+\noindent
+Podczas lektury warto zwrócić uwagę na kilka miejsc szczególnie wymagających pod względem językowym i historycznym:
+\begin{itemize}
+    \item \textbf{Terminologia świątynna (rozdz. 1):} Autor starannie odróżnia świątynie pogańskie (\textgreek{τέμενος} — w przekładzie \emph{przybytek}, 1,7.13) od kompleksu świątyni jerozolimskiej (\textgreek{ἱερόν} — \emph{świątynia}, 1,10.16.20), jego wewnętrznej części (\textgreek{ναός} — \emph{sanktuarium}, 1,10; 2,1) oraz określenia \textgreek{τόπος} (\emph{święte miejsce}, 1,9; 2,9). Kryzys z 1.~rozdziału polega na tym, że król chce przekroczyć nie tylko dziedzińce dostępne dla pogan i Izraelitów, lecz wtargnąć do samego Miejsca Najświętszego, dokąd wchodził jedynie arcykapłan raz w roku (w Dzień Przebłagania).
+    \item \textbf{Dekret ze steli i problem obywatelstwa (2,28–30):} Wyrażenie \textgreek{εἰς τὰ ἱερὰ αὐτῶν} („do ich świątyń”) w w.~28 bywa dwojako rozumiane: albo jako zakaz wstępu do pogańskich świątyń dla nieskładających ofiar, albo jako zamknięcie żydowskich domów modlitwy (synagog) wobec opornych. Z kolei połączenie \emph{laografii} (spisu pogłównego, któremu podlegała nieuprzywilejowana ludność miejscowa) z pokusą uzyskania równych praw obywatelskich z Aleksandryjczykami (\textgreek{ἰσοπολίτας}) za cenę inicjacji w misteria dionizyjskie trafnie oddaje napięcia prawno-społeczne w Egipcie.
+    \item \textbf{Pięćset słoni i trzykrotna zmiana zamysłu króla (rozdz. 5):} Motyw pięciuset słoni bojowych napojonych winem z kadzidłem oraz potrójnego opóźnienia egzekucji (głęboki sen króla, zapomnienie wywołane przez Boga, wreszcie zstąpienie aniołów) stanowi celową retoryczną gradację. Ma ona podkreślić absolutną suwerenność Bożej Opatrzności nad bezsilną pychą ziemskiego tyrana.
+    \item \textbf{Krwawy sąd nad odstępcami (7,10–15):} Powracający z hipodromu Żydzi proszą króla o zgodę na ukaranie współbraci, którzy w chwili próby porzucili Torę, i zabijają ponad trzystu z nich. Fragment ten odzwierciedla surową starotestamentową koncepcję gorliwości o czystość ludu Przymierza (por. Wj~32,27–28; 1~Mch~2,24–26), w której apostazja w okresie prześladowań była traktowana nie tylko jako grzech indywidualny, ale i zdrada całej wspólnoty.
+\end{itemize}
+
+\subsection*{4. Perspektywa katolicka i ocena ortodoksyjności księgi}
+
+\noindent
+Z punktu widzenia wiary katolickiej kluczowe jest rozróżnienie między \emph{kanonicznością} a \emph{ortodoksyjnością treści}:
+\begin{enumerate}
+    \item \textbf{Status kanoniczny:} Trzecia Księga Machabejska \emph{nie należy do kanonu Pisma Świętego} Kościoła katolickiego. W przeciwieństwie do 1~i~2~Księgi Machabejskiej (które są księgami deuterokanonicznymi i zostały uroczyście potwierdzone w kanonie na Soborze Trydenckim w 1546~r.), 3~Mch zaliczana jest przez biblistykę katolicką do \emph{apokryfów Starego Testamentu} (w tradycji protestanckiej i świeckiej częściej do pseudoepigrafów). Choć bywa zamieszczana w niektórych wydaniach Septuaginty oraz w tradycji prawosławnej (w Bibliach greckich i słowiańskich jako księga niekanoniczna lub o drugorzędnym statusie), katolik nie traktuje jej jako tekstu natchnionego ani źródła dogmatów.
+    \item \textbf{Zgodność z nauką Kościoła (ortodoksja):} Czytana jako świadectwo pobożności żydowskiej okresu międzytestamentalnego, księga pozostaje w swojej głównej warstwie teologicznej \emph{harmonijna z wiarą katolicką} i przygotowaniem ewangelicznym:
+    \begin{itemize}
+        \item Wyznaje radykalny monoteizm: Bóg jest jedynym Stwórcą nieba i ziemi, Władcą wszechświata i historii (2,2–3; 6,2), nieskończenie wyższym od niemych bożków pogańskich (4,16).
+        \item Bardzo wyraźnie naucza o Bożej Opatrzności i wierności Przymierzu — Bóg słyszy wołanie uciśnionych, strzeże świętości świątyni, a jednocześnie nie jest zamknięty w murach z kamienia, bo Jego prawdziwym mieszkaniem jest „niebo niebios” (2,9.15).
+        \item Podkreśla wartość modlitwy błagalnej i pokutnej (modlitwy arcykapłana Szymona w rozdz.~2 i kapłana Eleazara w rozdz.~6), wyznania własnych grzechów jako przyczyny nieszczęść (2,13.19; 6,10), postawy gotowości na śmierć w obronie Prawa Bożego (1,29; 7,16) oraz posługi aniołów jako wykonawców woli Boga (6,18).
+    \end{itemize}
+    \item \textbf{Jak katolik powinien czytać miejsca trudne:} Pewne rysy tekstu — takie jak ostry partykularyzm narodowy, brak wyraźnej perspektywy zmartwychwstania (obecnej natomiast w 2~Mch~7), a przede wszystkim zabicie ponad trzystu odstępców w~7,10–15 — należy odczytywać tak samo jak surowe karty samego Starego Testamentu, w świetle \emph{pedagogii Bożej} (por. \emph{Katechizm Kościoła Katolickiego}, nr~121–123). Należą one do dawnego etapu dziejów zbawienia przed pełnią objawienia w Jezusie Chrystusie, który zniósł mur podziału między ludami oraz odrzucił stosowanie przemocy i kary śmierci wobec błądzących w wierze (por. Łk~9,54–56; Mt~5,43–44).
+\end{enumerate}
+
+\noindent
+W tym świetle Trzecia Księga Machabejska stanowi dla katolickiego czytelnika cenny zabytek historyczno-duchowy: pomaga lepiej zrozumieć świat wiary żydowskiej epoki poprzedzającej przyjście Chrystusa oraz stanowi poruszające świadectwo wierności sumieniu w obliczu tyranii państwa.
+
+\clearpage
+
+% ============================================================
+% TEKST KSIĘGI
+% ============================================================
+\begin{center}
+    {\LARGE\bfseries Trzecia Księga Machabejska}\\[0.5em]
+    {\large Przekład z języka greckiego}
+\end{center}
+
+\rozdzial{1}
+
+\noindent
+\w{1}Gdy zaś Filopator dowiedział się od powracających o zajęciu przez Antiocha ziem znajdujących się pod jego panowaniem, wydał rozkaz wszystkim swym siłom, zarówno pieszym, jak i konnym, i zabrawszy ze sobą siostrę Arsinoe, wyruszył aż w okolice Rafii, gdzie rozłożyli obóz ludzie Antiocha.
+\w{2}Pewien zaś Teodot, powziąwszy zamiar wykonania zamachu, wziął najlepszą część podległego mu wcześniej oręża ptolemejskiego i przedostał się nocą pod namiot Ptolemeusza, aby go samemu zabić i w ten sposób położyć kres wojnie.
+\w{3}Lecz Dozyteusz, zwany synem Drimylosa, z pochodzenia Żyd, który później porzucił prawa i wyobcował się ze zwyczajów ojczystych, przeprowadził go w inne miejsce, a w namiocie położył jakiegoś nieznanego człowieka, którego spotkała kara przeznaczona dla tamtego.
+\w{4}Gdy zaś wywiązała się zacięta bitwa i szala powodzenia wyraźnie przechylała się na stronę Antiocha, Arsinoe, obchodząc oddziały, z żalem i łzami, z rozpuszczonymi włosami wzywała żołnierzy, aby śmiało ratowali siebie samych oraz swoje dzieci i żony, obiecując, że zwycięzcom da każdemu po dwie miny złota.
+\w{5}I tak się stało, że przeciwnicy zostali rozbici w walce wręcz, a wielu też wzięto do niewoli jako jeńców wojennych.
+\w{6}Zwyciężywszy zaś nad podstępem, postanowił odwiedzić sąsiednie miasta i dodać im otuchy.
+\w{7}Uczyniwszy to i rozdzieliwszy dary pomiędzy tamtejsze przybytki\footnote{Gr. \textgreek{τέμενος} (l.~mn. \textgreek{τεμένη}) — termin używany w księdze w odniesieniu do świątyń pogańskich (por. w.~13), w odróżnieniu od określeń świątyni jerozolimskiej: \textgreek{ἱερόν} i \textgreek{ναός} (zob. w.~10).}, napełnił swych poddanych otuchą.
+
+\w{8}Gdy zaś Żydzi wysłali do niego przedstawicieli z rady starszych i spośród starszyzny, aby go pozdrowili, wręczyli mu dary gościnne i złożyli gratulacje z powodu tego, co się wydarzyło, zapragnął jeszcze bardziej jak najszybciej do nich przybyć.
+\w{9}Przybywszy zaś do Jerozolimy, złożył ofiarę Największemu Bogu, oddał Mu dzięki i uczynił dla tego miejsca to, co było stosowne; a wszedłszy na to święte miejsce, zdumiał się jego powagą i pięknem.
+\w{10}Podziwiając zaś także porządek panujący w świątyni\footnote{Gr. \textgreek{ἱερόν} — cały kompleks świątynny w Jerozolimie wraz z dziedzińcami (por. w.~16, 20).}, powziął zamysł wejścia do samego sanktuarium\footnote{Gr. \textgreek{ναός} — właściwa budowla świątynna (Miejsce Święte i Miejsce Najświętsze), w odróżnieniu od całego okręgu świątynnego (\textgreek{ἱερόν}).}.
+\w{11}Gdy jednak powiedziano mu, że nie godzi się tego czynić, ponieważ nie wolno tam wchodzić nawet nikomu z ludu ani wszystkim kapłanom, lecz jedynie przewodzącemu wszystkim arcykapłanowi, i to tylko raz do roku, on w żaden sposób nie dał się przekonać.
+\w{12}A choć odczytano mu Prawo, nawet wtedy nie ustąpił, upierając się, że powinien wejść, i mówiąc: „Nawet jeśli tamci są pozbawieni tego zaszczytu, to mnie nie powinno się go odmawiać”.
+\w{13}I wypytywał, z jakiego powodu, gdy wchodził do każdego innego przybytku, nikt z obecnych mu nie zabraniał.
+\w{14}Ktoś zaś lekkomyślnie powiedział, że niesłusznie czyni z tego rzecz niezwykłą.
+\w{15}„Skoro zaś — rzekł król — tak się z jakiegoś powodu stało, czyż w ogóle nie wejdę, czy tego chcą, czy nie?”
+
+\w{16}Gdy zaś kapłani we wszystkich szatach upadli na ziemię i błagali Największego Boga, aby dopomógł w obecnym położeniu i odwrócił zapędy tego, kto dopuszcza się niegodziwego zamierzenia, napełniając świątynię krzykiem i łzami,
+\w{17}pozostali w mieście ludzie, wzburzeni, wybiegli na zewnątrz, nie mogąc pojąć, co się dzieje.
+\w{18}Także panny trzymane pod kluczem w komnatach wybiegły wraz ze swymi matkami i oddały swe włosy prochowi, posypawszy je nim, a place napełniały płaczem i jękami.
+\w{19}Te zaś, które dopiero co zostały przyozdobione do ślubu, porzucały komnaty małżeńskie przygotowane na spotkanie oblubieńca oraz należytą skromność i w bezładnym biegu krążyły po mieście.
+\w{20}Matki zaś i piastunki, które się nimi zajmowały, porzucając gdzie popadnie nowo narodzone dzieci — jedne w domach, inne na ulicach — bez oglądania się za siebie gromadziły się przy Najwyższej Świątyni.
+\w{21}Różnorodne zaś były błagania zgromadzonych tam ludzi z powodu bezbożnych czynów, których się tamten podejmował.
+\w{22}Wraz z nimi także ci spośród obywateli, którzy nabrali odwagi, nie mogli już ścierpieć, że król wciąż napiera i zamierza doprowadzić swój zamiar do końca.
+\w{23}Zawołali więc, by rzucić się do broni i mężnie zginąć za prawo ojców, wywołując na tym miejscu niemałe wzburzenie; lecz z trudem powstrzymani przez starców i starszyznę, powrócili do tej samej postawy błagalnej.
+\w{24}I tak tłum, jak przedtem, trwał w tych błaganiach.
+
+\w{25}Tymczasem starsi z otoczenia króla usiłowali na wiele sposobów odwieść jego wyniosły umysł od powziętego zamysłu.
+\w{26}Lecz on, rozzuchwalony, odrzuciwszy wszelkie przestrogi, już nawet wstępował na podejście, sądząc, że zaraz urzeczywistni to, co wcześniej zapowiedział.
+\w{27}Widząc to więc, także ci, którzy byli przy nim, zwrócili się do Tego, który dzierży wszelką moc, wzywając Go wraz z naszymi, aby przyszedł z pomocą obecnym i nie puścił płazem tego bezprawnego i zuchwałego czynu.
+\w{28}Z gęstego zaś i pełnego udręki wołania wznoszonego przez tłumy powstał jakiś niewysłowiony krzyk.
+\w{29}Zdawało się bowiem, że rozbrzmiewają nie tylko ludzie, lecz także mury i cała ziemia, jako że wszyscy wówczas woleli śmierć niż zbezczeszczenie tego miejsca.
+
+\rozdzial{2}
+
+\noindent
+\w{1}Wówczas arcykapłan Szymon, uklęknąwszy naprzeciw sanktuarium i wyciągnąwszy ręce z należytą powagą, zaniósł taką modlitwę:
+\w{2}„Panie, Panie, Królu niebios i Władco wszelkiego stworzenia, Święty pośród świętych, Jedynowładco, Wszechmogący, wejrzyj na nas udręczonych przez bezbożnego i nieczystego człowieka, nadętego zuchwałością i potęgą.
+\w{3}Ty bowiem, który stworzyłeś wszystko i panujesz nad wszechświatem, jesteś sprawiedliwym Władcą i sądzisz tych, którzy dopuszczają się czegokolwiek z pychy i wyniosłości.
+\w{4}Ty wygubiłeś tych, którzy dawniej czynili nieprawość — wśród nich byli także giganci ufający swej sile i zuchwałości — sprowadzając na nich niezmierzone wody.
+\w{5}Ty spaliłeś ogniem i siarką mieszkańców Sodomy, oddających się pysze, którzy stali się głośni ze swych niegodziwości, czyniąc z nich przestrogę dla potomnych.
+\w{6}Ty zuchwałego faraona, który zniewolił Twój lud święty, Izraela, dotknąwszy rozlicznymi i licznymi karami, dałeś poznać swoją moc, przez co objawiłeś swoją wielką potęgę.
+\w{7}A gdy ruszył w pogoń z rydwanami i mnóstwem zastępów, zatopiłeś go w głębinie morza, tych zaś, którzy zaufali Tobie, Władcy wszelkiego stworzenia, przeprowadziłeś bezpiecznie na drugą stronę.
+\w{8}Oni też, ujrzawszy dzieła Twej ręki, wychwalali Ciebie, Wszechmogącego.
+
+\w{9}Ty, Królu, stworzywszy bezkresną i niezmierzoną ziemię, wybrałeś to miasto i poświęciłeś to święte miejsce dla swego imienia — choć niczego od nikogo nie potrzebujesz — i wsławiłeś je wspaniałym objawieniem, ustanawiając je ku chwale Twojego wielkiego i czcigodnego imienia.
+\w{10}A miłując dom Izraela, obiecałeś, że jeśli nastąpi nasze odstępstwo i ogarnie nas ucisk, a przyszedłszy na to święte miejsce, będziemy się modlić, wysłuchasz naszego błagania.
+\w{11}I zaiste wierny jesteś i prawdziwy.
+\w{12}Ponieważ zaś wielokrotnie, gdy nasi ojcowie byli uciskani, wspomagałeś ich w poniżeniu i wyrywałeś ich z wielkich nieszczęść,
+\w{13}oto teraz, Święty Królu, z powodu naszych licznych i wielkich grzechów jesteśmy udręczeni, zostaliśmy poddani naszym wrogom i opadliśmy z sił w niemocy.
+\w{14}W tym zaś naszym upadku ten zuchwały i nieczysty człowiek usiłuje znieważyć poświęcone na ziemi imieniu Twojej chwały święte miejsce.
+
+\w{15}Albowiem Twoim mieszkaniem jest niebo niebios, niedostępne dla ludzi,
+\w{16}lecz ponieważ upodobałeś sobie okazać swoją chwałę pośród Twego ludu Izraela i poświęciłeś to święte miejsce,
+\w{17}nie karz nas przez ich nieczystość ani nie pociągaj nas do odpowiedzialności za zbezczeszczenie, aby nieprawi nie chełpili się w swojej zapalczywości i nie radowali w wyniosłości swego języka, mówiąc:
+\w{18}«Zdeptaliśmy dom uświęcenia, tak jak depcze się domy obrzydliwości».
+\w{19}Zmaż nasze grzechy, rozprosz nasze przewinienia i okaż swoje miłosierdzie w tej godzinie.
+\w{20}Niech szybko wyprzedzi nas Twoje zmiłowanie, a w usta upadłych i skruszonych na duszy włóż pieśni chwały, obdarzając nas pokojem”.
+
+\w{21}Wtedy Bóg, który widzi wszystko, Praojciec, Święty pośród świętych, wysłuchawszy prawowitej modlitwy błagalnej, wychłostał tego, który wzniósł się wysoko w pysze i zuchwałości,
+\w{22}i miotał nim na wszystkie strony jak trzciną na wietrze, tak że runął na posadzkę bezsilny, a nadto sparaliżowany w członkach nie był w stanie nawet wydobyć głosu, rażony sprawiedliwym wyrokiem.
+\w{23}Stąd też zarówno przyjaciele króla\footnote{Gr. \textgreek{φίλοι} — oficjalny tytuł dworski w monarchiach hellenistycznych (najbliżsi doradcy i dygnitarze królewscy).}, jak i przyboczni strażnicy, widząc nagłą karę, jaka go dosięgła, i obawiając się, by nie rozstał się z życiem, spiesznie wywlekli go stamtąd, przejęci ogromnym przerażeniem.
+\w{24}Po pewnym czasie zaś, przyszedłszy do siebie, mimo otrzymanej nagany bynajmniej nie okazał skruchy, lecz rzucając gorzkie groźby, wyruszył w drogę powrotną.
+
+\w{25}Po powrocie zaś do Egiptu jeszcze bardziej pomnażał swą niegodziwość za sprawą wspomnianych już wcześniej współbiesiadników i towarzyszy, wyzbytych wszelkiej sprawiedliwości,
+\w{26}i nie poprzestał na niezliczonych rozpustach, lecz posunął się do takiej zuchwałości, że w tamtejszych stronach szerzył oszczerstwa, a wielu spośród jego przyjaciół, wpatrzonych w zamierzenia króla, również szło za jego wolą.
+\w{27}Postanowił publicznie zniesławić naród żydowski: postawiwszy stelę na wieży przy dworze królewskim, kazał wyryć na niej dekret:
+\w{28}„Żaden z tych, którzy nie składają ofiar, nie może wchodzić do ich świątyń\footnote{Gr. \textgreek{εἰς τὰ ἱερὰ αὐτῶν} — zwrot niejednoznaczny: może oznaczać pogańskie świątynie (do których wstęp mieliby wyłącznie składający ofiary), jak i żydowskie miejsca kultu (synagogi lub świątynię w Leontopolis), których zamknięciem grożono opornym.}; wszyscy zaś Żydzi mają zostać poddani spisowi pogłównemu\footnote{Gr. \textgreek{λαογραφία} — w Egipcie ptolemejskim spis ludności podległej podatkowi pogłównemu, od którego zwolnieni byli uprzywilejowani obywatele miast greckich.} i sprowadzeni do stanu niewolniczego, a sprzeciwiających się należy siłą uprowadzić i pozbawić życia.
+\w{29}Ponadto na ciele wpisywanych do rejestru należy wypalać ogniem znak Dionizosa — liść bluszczu — i przydzielić ich do wspomnianego wyżej ograniczonego stanu prawnego”.
+\w{30}Aby jednak nie wydawać się wrogo nastawionym wobec wszystkich, dopisał u dołu: „Jeśli zaś niektórzy z nich zechcą obcować wśród wtajemniczonych w misteria, ci będą mieli równe prawa obywatelskie z Aleksandryjczykami”.
+
+\w{31}Niektórzy więc, lekkomyślnie gardząc progami pobożności miasta, z łatwością poddawali się temu, sądząc, że dostąpią jakiejś wielkiej sławy dzięki przyszłemu obcowaniu z królem.
+\w{32}Większość jednak zachowała hart szlachetnego ducha i nie odstąpiła od pobożności, a oddając swój majątek w zamian za zachowanie życia, bez lęku starała się uchronić przed tymi spisami.
+\w{33}Trwali też w dobrej nadziei, że dostąpią wsparcia; tymi zaś, którzy od nich odstępowali, brzydzili się, uznając ich za wrogów narodu, oraz pozbawiali ich wspólnego obcowania i wzajemnej pomocy.
+
+\rozdzial{3}
+
+\noindent
+\w{1}Gdy bezbożny król się o tym dowiedział, wpadł w tak wielki gniew, że rozsierdził się nie tylko na Żydów w Aleksandrii, lecz jeszcze surowiej wystąpił przeciwko tym na prowincji i rozkazał spiesznie zebrać wszystkich w jednym miejscu oraz pozbawić ich życia najokrutniejszą śmiercią.
+\w{2}Gdy zaś wydawano te zarządzenia, rozeszła się przeciwko narodowi żydowskiemu wroga pogłoska, dając ludziom zgodnie zmierzającym do czynienia zła sposobność do przedstawiania sprawy tak, jakoby to Żydzi odsuwali ich od prawnych obyczajów.
+\w{3}Żydzi tymczasem zachowywali niezachwianą życzliwość i wierność wobec królów;
+\w{4}jednakże czcząc Boga i żyjąc według Jego Prawa, zachowywali odrębność w sprawach pokarmów, z jakiego to powodu budzili u niektórych nienawiść.
+\w{5}Ozdabiając jednak swoje obcowanie z innymi szlachetnym postępowaniem ludzi sprawiedliwych, cieszyli się dobrą sławą u wszystkich ludzi.
+\w{6}Owej więc prawości postępowania tego narodu, o której głośno mówiono wśród wszystkich, cudzoziemcy wcale nie brali pod uwagę;
+\w{7}rozgłaszali natomiast odmienność w sprawach oddawania czci i pokarmów, twierdząc, że ludzie ci nie zachowują jedności przymierza ani z królem, ani z jego wojskami, lecz są wrogo nastawieni i w wielkim stopniu sprzeciwiają się interesom państwa — i obarczyli ich niemałą niesławą.
+
+\w{8}Tymczasem Grecy mieszkający w mieście, nie doznawszy od nich żadnej krzywdy, widząc niespodziewane zamieszanie wokół tych ludzi oraz nagłe zbiegowiska, nie byli w stanie im pomóc — rządy bowiem były tyrańskie — pocieszali ich jednak, ubolewali i przypuszczali, że sytuacja ta ulegnie zmianie;
+\w{9}sądzili bowiem, że tak wielka społeczność, która nie dopuściła się żadnego uchybienia, nie zostanie w ten sposób zlekceważona.
+\w{10}Już też niektórzy sąsiedzi, przyjaciele i wspólnicy w interesach, biorąc niektórych po kryjomu na stronę, dawali słowo, że staną z nimi ramię w ramię i dołożą wszelkich starań, aby im przyjść z pomocą.
+
+\w{11}Tamten jednak, pyszny z powodu obecnego powodzenia i nie dostrzegając potęgi Największego Boga, lecz sądząc, że zawsze wytrwa przy tym samym postanowieniu, napisał przeciwko nim taki oto list:
+
+\w{12}„Król Ptolemeusz Filopator strategom\footnote{Gr. \textgreek{στρατηγοί} — w Egipcie ptolemejskim tytuł zarządców i naczelników poszczególnych okręgów administracyjnych (nomów), łączących władzę cywilną i wojskową.} w Egipcie oraz w poszczególnych okręgach i żołnierzom — pozdrowienie i życzenia pomyślności.
+\w{13}Ja sam również cieszę się dobrym zdrowiem i nasze sprawy mają się dobrze.
+\w{14}Kiedy nasza wyprawa wojenna do Azji — o której wy sami także wiecie — dzięki niezawodnemu wsparciu bogów została szczęśliwie doprowadzona do końca,
+\w{15}postanowiliśmy nie przemocą oręża, lecz łagodnością i wielką życzliwością otoczyć opieką ludy zamieszkujące Celesyrię i Fenicję oraz chętnie wyświadczać im dobro.
+
+\w{16}Wyznaczywszy więc bardzo obfite dochody świątyniom w poszczególnych miastach, udaliśmy się także do Jerozolimy, aby uczcić świątynię tych niegodziwców, którzy nigdy nie ustają w swoim szaleństwie.
+\w{17}Oni jednak, przyjąwszy nasze przybycie w słowach, w rzeczywistości zaś obłudnie, gdy pragnęliśmy wejść do ich sanktuarium i uczcić je wspaniałymi i najpiękniejszymi darami wotywnymi,
+\w{18}uniesieni dawną zarozumiałością, zagrodzili nam wejście, choć oszczędziła ich nasza potęga ze względu na życzliwość, jaką żywimy wobec wszystkich ludzi.
+\w{19}Jawnie okazując nam swą wrogość, jako jedyni spośród wszystkich narodów zadzierają dumnie karki wobec królów i własnych dobroczyńców i nie chcą okazywać żadnej szczerej lojalności.
+\w{20}My zaś, zniósłszy cierpliwie ich głupotę i powróciwszy ze zwycięstwem do Egiptu, okazaliśmy wszystkim narodom życzliwość i postąpiliśmy tak, jak należało.
+
+\w{21}Pośród tego wszystkiego, okazując wszystkim zapomnienie uraz wobec ich rodaków, zarówno ze względu na przymierze, jak i niezliczone sprawy powierzane im od początku w dobrej wierze, zdecydowaliśmy się wprowadzić zmianę i zechcieliśmy nawet obdarzyć ich obywatelstwem aleksandryjskim oraz uczynić uczestnikami stałych obrzędów świętych.
+\w{22}Oni jednak, przyjąwszy to zupełnie opacznie i odepchnąwszy dobro przez wrodzoną przewrotność, stale zaś skłaniając się ku temu, co podłe,
+\w{23}nie tylko odrzucili bezcenne obywatelstwo, lecz także brzydzą się, w słowach i w milczeniu, tymi nielicznymi spośród nich, którzy są wobec nas szczerze życzliwi, nieustannie podejrzewając, że z powodu ich najbardziej haniebnego sposobu życia wkrótce położymy kres ich sprawom.
+\w{24}Dlatego też, dobrze przekonani mocnymi dowodami, że ludzie ci są nam na wszelki sposób nieprzychylni, oraz zapobiegając temu, by później — gdyby nagle wybuchły u nas rozruchy — nie mieć tych bezbożników na swoich tyłach jako zdrajców i barbarzyńskich wrogów,
+
+\w{25}rozkazaliśmy, aby natychmiast po nadejściu tego listu, tej samej godziny, zamieszkujących pośród was Żydów wraz z żonami i dziećmi, wśród zniewag i udręczeń, odesłać do nas zakutych ze wszystkich stron w żelazne okowy, na nieuchronną i haniebną rzeź, jaka przystoi wrogom.
+\w{26}Kiedy bowiem wszyscy oni razem zostaną ukarani, jesteśmy przekonani, że na pozostały czas nasze sprawy zostaną całkowicie utwierdzone w trwałości i najlepszym porządku.
+\w{27}Ktokolwiek zaś ukryje któregoś z Żydów, od starca aż po niemowlę i aż po dzieci przy piersi, zostanie wraz z całym swoim domem zakatowany na śmierć wśród najhaniebniejszych mąk.
+\w{28}Kto zaś zechce złożyć donos, otrzyma majątek tego, kto podpadnie pod tę karę, a także dwa tysiące drachm ze skarbca królewskiego i zostanie uwieńczony wolnością\footnote{Obietnica wyzwolenia w przypadku, gdyby donosicielem okazał się niewolnik.}.
+\w{29}Każde zaś miejsce, w którym w jakikolwiek sposób zostanie wykryty ukrywany Żyd, niech stanie się niedostępne i strawione ogniem, i niech okaże się zupełnie bezużyteczne dla wszelkiego śmiertelnego stworzenia po wieczne czasy”.
+
+\w{30}Taka więc była treść napisanego listu.
+
+\rozdzial{4}
+
+\noindent
+\w{1}Wszędzie zaś, dokądkolwiek dotarło to rozporządzenie, poganie urządzali powszechne uczty połączone z okrzykami i radością, jako że zadawniona i dawno już stwardniała w ich sercach nienawiść mogła teraz ujawnić się otwarcie.
+\w{2}Wśród Żydów natomiast panowała nieustanna żałoba i pełne żalu łkanie wśród łez; ich serca płonęły zewsząd jękami, gdy opłakiwali niespodziewany wyrok zagłady, który nagle na nich zapadł.
+\w{3}Któryż nom\footnote{Gr. \textgreek{νομός} — podstawowa jednostka podziału administracyjnego w Egipcie.} czy miasto, jakiekolwiek zamieszkałe miejsce albo które ulice nie napełniały się nad nimi lamentem i jękami?
+\w{4}Z taką bowiem goryczą bezlitosnego serca byli zgodnie wyprawiani przez strategów poszczególnych miast, że na widok tych niesłychanych udręk nawet niektórzy z wrogów, mając przed oczami powszechne współczucie i rozważając niepewny koniec ludzkiego losu, płakali nad ich nieszczęsnym wysiedleniem.
+
+\w{5}Prowadzono bowiem mnóstwo starców okrytych siwizną, którzy pod gwałtownym naporem brutalnego pędzenia, bez żadnego poszanowania, musieli zmuszać przygarbioną niemoc swych starych nóg do szybkiego marszu.
+\w{6}Młode zaś dziewczęta, które dopiero co weszły do małżeńskiej komnaty dla wspólnoty życia, zamiast radości zaznały lamentu; ze skropionymi wonnościami włosami zmieszanymi z prochem, prowadzone z odkrytymi głowami, zgodnie intonowały żałobne pieśni zamiast pieśni weselnych, jakby rozszarpywane przez zniewagi obcych.
+\w{7}Spętane zaś, były publicznie wleczone przemocą aż do załadowania na statek.
+\w{8}Ich małżonkowie zaś, z powrozami zamiast wieńców na szyjach, w samym rozkwicie młodości, zamiast uczt i beztroski młodego wieku spędzali pozostałe dni weselne na lamentach, widząc już Hades czekający tuż u ich stóp.
+\w{9}Sprowadzono ich w dół rzeki, pędzonych jak dzikie zwierzęta w żelaznych okowach przymusu: jednych z szyjami przytwierdzonymi do ław wioślarskich statków, drugich zaś ze stopami zakutymi w nierozerwalne kajdany,
+\w{10}a nadto pod szczelnym pokładem z desek rozciągniętym nad nimi, aby pogrążeni ze wszystkich stron w ciemnościach oczu doznawali podczas całej podróży traktowania jak spiskowcy.
+
+\w{11}Gdy zaś przyprowadzono ich do miejscowości zwanej Schedia\footnote{Ważny port rzeczny i stacja celna na przedpolu Aleksandrii, położona nad kanałem łączącym miasto z zachodnią odnogą Nilu.} i żegluga dobiegła końca, król — zgodnie z tym, co postanowił — rozkazał umieścić ich w położonym przed miastem hipodromie o niezmierzonym obwodzie, miejscu nad wyraz dogodnym do wystawienia ich na publiczne widowisko dla wszystkich zmierzających do miasta oraz dla wyruszających stamtąd w głąb kraju, tak aby nie mieli żadnej styczności z jego wojskami ani w ogóle nie zostali uznani za godnych przebywania w obrębie murów.
+\w{12}Gdy to się stało, a król usłyszał, że ich rodacy z miasta wymykają się potajemnie coraz częściej, aby opłakiwać haniebną niedolę swych braci,
+\w{13}rozgniewał się i rozkazał, aby również z nimi wszystkimi razem postąpić dokładnie tak samo jak z tamtymi, żeby pod żadnym względem nie ominęła ich taka sama kara.
+\w{14}Wszystkich zaś z tego plemienia kazał spisać imiennie — nie do wspomnianej krótko wcześniej ciężkiej niewolniczej pracy, lecz by po poddaniu ich nakazanym torturom ostatecznie zgładzić ich w ciągu jednego dnia.
+
+\w{15}Spisywano ich więc z zawziętym pośpiechem i gorliwą pilnością od wschodu słońca aż do zachodu, lecz praca ta nie znajdowała końca przez czterdzieści dni.
+\w{16}Król zaś, przepełniony ogromną i nieustanną radością, urządzał uczty ku czci wszystkich bożków; z umysłem błądzącym daleko od prawdy i bezbożnymi ustami wychwalał nieme posągi, niezdolne przemówić do nich ani przyjść im z pomocą, przeciw Największemu Bogu natomiast mówił rzeczy niegodziwe.
+
+\w{17}Po upływie zaś wspomnianego czasu pisarze donieśli królowi, że nie są już w stanie dalej prowadzić spisu Żydów z powodu ich niezmierzonego mnóstwa,
+\w{18}mimo że większość z nich pozostawała jeszcze na prowincji — jedni wciąż przebywali w swoich domach, inni zaś w swoich miejscowościach — ponieważ zadanie to okazało się niewykonalne dla wszystkich strategów w całym Egipcie.
+\w{19}Gdy zaś zagroził im jeszcze surowiej, zarzucając, że wzięli łapówki, aby umożliwić im ucieczkę, zdołali go o tym wyraźnie przekonać,
+\w{20}wykazując dowodnie, że zabrakło już zarówno zwojów papirusu, jak i trzcinowych piór, których używali do pisania.
+\w{21}Było to zaś działanie niezwyciężonej Opatrzności z nieba, wspomagającej Żydów.
+
+\rozdzial{5}
+
+\noindent
+\w{1}Wtedy przywołał Hermona, sprawującego pieczę nad słoniami, przepełniony ciężkim gniewem i zawziętością, pod każdym względem nieprzejednany,
+\w{2}i rozkazał, aby przed nadejściem następnego dnia napoić wszystkie słonie — w liczbie pięciuset — obfitymi garściami kadzidła oraz wielką ilością nierozcieńczonego wina, a gdy rozjuszą się od hojnej dawki tego napoju, wprowadzić je na spotkanie zagłady Żydów.
+\w{3}Wydawszy te rozkazy, król udał się na ucztę, zgromadziwszy tych spośród swoich przyjaciół i wojska, którzy byli najbardziej wrogo nastawieni do Żydów;
+\w{4}natomiast Hermon, dowódca słoni, skrupulatnie wykonał otrzymany rozkaz.
+\w{5}Wyznaczeni zaś do tego słudzy, wyszedłszy wieczorem, wiązali ręce nieszczęśników i obmyślali wszelkie inne nocne środki ostrożności wokół nich, sądząc, że cały ten lud razem dosięgnie kres zagłady.
+\w{6}Żydzi zaś, którzy w oczach pogan zdawali się pozbawieni wszelkiej ochrony z powodu otaczającego ich zewsząd przymusu więzów,
+\w{7}wszyscy nieustannym krzykiem ze łzami wzywali Wszechmogącego Pana i Władcę wszelkiej mocy, swego miłosiernego Boga i Ojca, błagając,
+\w{8}aby odwrócił skierowany przeciwko nim bezbożny zamysł i wyrwał ich przez wspaniałe objawienie z gotowej już zagłady stojącej u ich stóp.
+\w{9}Tak więc ich gorąca modlitwa błagalna wznosiła się ku niebu.
+
+\w{10}Tymczasem Hermon, napoiwszy bezlitosne słonie, które były już przepełnione obfitą ilością wina i nasycone kadzidłem, stawił się o świcie na dworze, aby zameldować o tym królowi.
+\w{11}Ten zaś, który udziela tego wszystkim, którym sam zechce, zesłał na króla dar snu — owego dobrego stworzenia od wieków udzielanego w nocy i za dnia;
+\w{12}i król został ogarnięty najsłodszym i głębokim snem przez działanie Władcy, mocno zawiedziony w swoim bezprawnym zamierzeniu i wielce oszukany w swym niezłomnym postanowieniu.
+\w{13}Żydzi zaś, uniknąwszy wyznaczonej godziny, chwalili swego świętego Boga i ponownie błagali Tego, który jest skory do pojednania, aby okazał pysznym narodom potęgę swej przepotężnej ręki.
+
+\w{14}Gdy zaś mijała już prawie połowa dziesiątej godziny, urzędnik wyznaczony do zapraszania gości, widząc, że zaproszeni zgromadzili się w komplecie, podszedł i trącił króla,
+\w{15}a z trudem go dobudziwszy, wskazał, że pora uczty już mija, zdając mu z tego sprawę.
+\w{16}Król, wziąwszy to pod uwagę i oddawszy się piciu, rozkazał, aby przybyli na ucztę zajęli miejsca naprzeciwko niego.
+\w{17}Kiedy tak się stało, zachęcał ich, aby oddali się biesiadowaniu i — wielce zaszczyceni — poświęcili obecną część uczty na wesele i radość.
+\w{18}W miarę zaś jak biesiadna rozmowa posuwała się naprzód, król przywołał Hermona i z gorzką groźbą zapytał, z jakiego powodu pozwolono Żydom przeżyć dzisiejszy dzień.
+\w{19}Gdy ten wykazał, że jeszcze w nocy doprowadził rozkaz do końca, a przyjaciele królewscy potwierdzili jego słowa,
+\w{20}król, przejawiając okrucieństwo gorsze od Falarisa\footnote{Falaris (VI~w. przed Chr.) — okrutny tyran Akragas na Sycylii, znany według tradycji z palenia skazańców żywcem we wnętrzu spiżowego byka.}, rzekł: „Niech podziękują dzisiejszemu snowi; bezzwłocznie jednak przygotuj tak samo słonie na nadchodzący dzień ku zagładzie bezbożnych Żydów”.
+\w{21}Kiedy król to powiedział, wszyscy obecni ochoczo i z radością zgodnie mu przyklasnęli, po czym każdy rozszedł się do własnego domu.
+\w{22}I nie tyle wykorzystali czas nocy na sen, co na obmyślanie rozmaitych szyderstw wobec tych, których uważali za nędzników.
+
+\w{23}Ledwie zaś zapiał kogut o świcie, Hermon, wyekwipowawszy bestie, zaczął wyprowadzać je w wielkim perystylu.
+\w{24}Tłumy zaś z całego miasta zgromadziły się na to najżałośniejsze widowisko, niecierpliwie oczekując poranka.
+\w{25}Żydzi tymczasem, w tej ostatniej chwili stojąc już nad przepaścią śmierci, zanosili pełne łez błaganie wśród żałobnych pieśni, wyciągając ręce ku niebu i prosząc Największego Boga, aby znów pośpieszył im z pomocą.
+
+\w{26}Jeszcze nie rozbłysły promienie słońca, gdy król oczekiwał na swych przyjaciół, a Hermon stanął przed nim i wezwał go do wyjścia, wskazując, że to, czego król tak gorąco pragnął, jest już gotowe.
+\w{27}Gdy ten go przyjął i zdumiał się tym niezwykłym wezwaniem do wyjścia, całkowicie ogarnięty niewiedzą, zapytał, cóż to za sprawa, dla której wszystko to w takim pośpiechu dla niego przygotowano.
+\w{28}Było to zaś działanie Boga, Władcy wszystkiego, który włożył w jego umysł zapomnienie o tym, co wcześniej sam obmyślił.
+\w{29}Hermon i wszyscy przyjaciele wyjaśniali: „Bestie i wojska zostały przygotowane, królu, zgodnie z twoim usilnym postanowieniem”.
+\w{30}On jednak, na te słowa przepełniony ciężkim gniewem — ponieważ z opatrzności Bożej cała jego pamięć o tej sprawie została rozproszona — spojrzał na nich groźnie i powiedział:
+\w{31}„Gdyby obecni tu byli jacyś rodzice albo potomstwo waszych dzieci, uczyniłbym z nich obfitą ucztę dla dzikich bestii zamiast tych nienagannych Żydów, którzy ponad wszystkich innych okazali mnie i moim przodkom całkowitą i niezachwianą wierność!
+\w{32}Zaprawdę, gdyby nie przywiązanie wynikające ze wspólnego wychowania i twoja użyteczność, zostałbyś pozbawiony życia zamiast nich!”
+\w{33}Tak oto Hermon zniósł niespodziewaną i groźną pogróżkę, i stracił rezon w spojrzeniu oraz na twarzy.
+\w{34}Każdy zaś z przyjaciół królewskich wymknął się ponuro, a zgromadzone tłumy odprawili, każdego do własnych zajęć.
+\w{35}Żydzi zaś, usłyszawszy o tym, co zaszło u króla, wielbili objawiającego się Boga, Pana, Króla królów, dostąpiwszy i tym razem Jego pomocy.
+
+\w{36}Król tymczasem, urządziwszy całą ucztę według tych samych zwyczajów, zachęcał biesiadników do oddania się radości.
+\w{37}Przywoławszy zaś Hermona, rzekł z groźbą: „Ileż to razy trzeba ci rozkazywać w tej samej sprawie, ty najnędzniejszy człowieku?
+\w{38}Uzbrój słonie jeszcze raz na jutro ku zagładzie Żydów!”
+\w{39}Współbiesiadujący zaś z nim krewni króla\footnote{Gr. \textgreek{συγγενεῖς} — wysoka godność dworska w monarchii ptolemejskiej, stojąca w hierarchii wyżej niż tytuł „przyjaciół króla” (\textgreek{φίλοι}).}, zdumieni jego chwiejnym umysłem, odezwali się w te słowa:
+\w{40}„Królu, jak długo będziesz wystawiał nas na próbę jak istoty bezrozumne, rozkazując już po raz trzeci ich zgładzić, a potem w obliczu samych czynów, zmieniwszy zdanie, odwołujesz własne postanowienia?
+\w{41}Z tego powodu miasto jest wzburzone z powodu wyczekiwania, a rojąc się od zbiegowisk, nieustannie narażone jest już na splądrowanie”.
+\w{42}Wówczas król, pod każdym względem przypominający Falarisa, ogarnięty całkowitą bezrozumnością i za nic mający przemiany zachodzące w jego własnej duszy dla ocalenia Żydów, stanowczo złożył najzupełniej daremną przysięgę, że bez zwłoki pośle ich do Hadesu zmiażdżonych pod kolanami i stopami bestii,
+\w{43}a wyprawiwszy się na Judeę, szybko zrówna ją z ziemią ogniem i włócznią, zaś ich niedostępne dla nas sanktuarium wnet powali ogniem i na wieczne czasy opustoszy je z tych, którzy składają tam ofiary.
+\w{44}Wtedy przyjaciele i krewni króla odeszli przepełnieni radością i z ufnością rozmieścili oddziały w najbardziej dogodnych punktach miasta dla utrzymania straży.
+
+\w{45}Dowódca słoni natomiast, doprowadziwszy zwierzęta — można by rzec — niemal do stanu szaleństwa przez niezwykle wonne napoje z wina zaprawionego kadzidłem, przystrojone w budzący grozę rynsztunek,
+\w{46}o świcie, gdy miasto było już wypełnione niezliczonymi tłumami ciągnącymi ku hipodromowi, wszedł na dwór i ponaglił króla do zamierzonego dzieła.
+\w{47}Ten zaś, napełniwszy bezbożny umysł ciężkim gniewem, wyruszył z całą siłą wraz z bestiami, pragnąc z nieczułym sercem i na własne oczy oglądać bolesną i żałosną zagładę skazanych.
+
+\w{48}Gdy zaś Żydzi zobaczyli tuman kurzu wzbijany przez wychodzące przez bramę słonie, towarzyszące im zbrojne oddziały i pochód tłumu, oraz usłyszeli głuchy, potężny zgiełk,
+\w{49}uznawszy, że jest to dla nich ostatnia chwila życia i kres tej najnieszczęśliwszej niepewności, pogrążyli się w żalu i szlochu; całowali się nawzajem, obejmując swych bliskich i rzucając się sobie na szyje — rodzice dzieciom, a matki młodym córkom — inne zaś tuliły do piersi nowo narodzone niemowlęta ssące mleko po raz ostatni.
+\w{50}A jednak, pamiętając też o wcześniejszych ratunkach z nieba, jakich doznali, rzucili się zgodnie twarzą na ziemię i oderwawszy niemowlęta od piersi,
+\w{51}zawołali niezwykle donośnym głosem, błagając Władcę wszelkiej mocy, aby przez swe objawienie zlitował się nad nimi, stojącymi już u bram Hadesu.
+
+\rozdzial{6}
+
+\noindent
+\w{1}Wówczas niejaki Eleazar, mąż znakomity spośród kapłanów z prowincji, który osiągnął już podeszły wiek i był ozdobiony wszelką cnotą w swoim życiu, uciszywszy otaczających go starszych, wzywających świętego Boga, pomodlił się w te słowa:
+\w{2}„Królu potężny, Najwyższy, Wszechmogący Boże, który z miłosierdziem rządzisz całym stworzeniem,
+\w{3}wejrzyj na potomstwo Abrahama, na dzieci uświęconego Jakuba, lud należący do Twego uświęconego dziedzictwa, który jako przybysz w obcej ziemi niesprawiedliwie ginie, Ojcze!
+\w{4}Ty faraona, zasobnego w rydwany, dawnego władcę tego właśnie Egiptu, który uniósł się bezprawną zuchwałością i chełpliwym językiem, wytraciłeś wraz z jego pysznym wojskiem, topiąc ich w głębinach morskich, i okazałeś światło miłosierdzia rodowi Izraela.
+\w{5}Ty, Władco, skruszyłeś Sennacheryba, srogiego króla Asyryjczyków, chełpiącego się niezliczonymi wojskami, który podbił już włócznią całą ziemię i wyniósł się przeciwko Twojemu świętemu miastu, wypowiadając zuchwałe i pełne pychy słowa — i jawnie okazałeś wielu narodom swoją potęgę.
+\w{6}Ty wyratowałeś trzech towarzyszy w Babilonii, którzy dobrowolnie wydali swe życie na ogień, aby nie służyć marnym bożkom — zrosiłeś rozpalony piec i ocaliłeś ich tak, że nawet włos im nie ucierpiał, płomień zaś skierowałeś na wszystkich ich przeciwników.
+\w{7}Ty wyprowadziłeś na światło dnia nietkniętego Daniela, którego wskutek zawistnych oszczerstw rzucono pod ziemię lwom na pożarcie dzikim bestiom.
+\w{8}I na Jonasza, marniejącego we wnętrznościach morskiego potwora wyhodowanego w głębinach, wejrzałeś i ukazałeś go całego i zdrowego wszystkim jego bliskim, Ojcze.
+
+\w{9}Tak i teraz, Ty, który nienawidzisz pychy, pełen litości, Obrońco wszechświata, ukaż się co prędzej tym, którzy pochodzą z rodu Izraela, a są znieważani przez wstrętne i bezprawne narody.
+\w{10}Jeśli zaś nasze życie na obczyźnie uwikłało się w bezbożności, wyrwij nas z ręki wrogów i sam, Władco, ześlij na nas śmierć, jaką zechcesz.
+\w{11}Niech ci o pustych umysłach nie wychwalają swoich marnych bożków z powodu zagłady Twoich umiłowanych, mówiąc: «Nawet ich Bóg ich nie uratował».
+\w{12}Ty zaś, Wiekuisty, który dzierżysz wszelką siłę i pełnię władzy, spójrz teraz i zmiłuj się nad nami, których bezrozumna zuchwałość nieprawych usuwa z tego świata jak spiskowców.
+\w{13}Niechaj dziś narody zadrżą przed Twoją niezwyciężoną potęgą, Czcigodny, który masz moc ocalić ród Jakuba.
+\w{14}Błaga Cię ze łzami całe mnóstwo niemowląt oraz ich rodzice.
+\w{15}Niech zostanie okazane wszystkim narodom, że jesteś z nami, Panie, i nie odwróciłeś od nas swego oblicza, lecz tak jak powiedziałeś: «Nawet gdy będą w ziemi swoich wrogów, nie wzgardzę nimi»\footnote{Por. Kpł 26,44.} — tak właśnie uczyń, Panie!”
+
+\w{16}Ledwie Eleazar kończył tę modlitwę, król przybył na hipodrom wraz ze zwierzętami i całą zuchwałą potęgą swego wojska.
+\w{17}Na ten widok Żydzi wznieśli wielki krzyk ku niebu, tak iż nawet okoliczne doliny rozbrzmiały echem, wywołując niepowstrzymaną trwogę w całym obozie.
+\w{18}Wówczas pełen chwały, wszechmogący i prawdziwy Bóg, objawiwszy swoje święte oblicze, otworzył bramy niebieskie, z których zstąpiło dwóch jaśniejących chwałą aniołów o przerażającym wyglądzie, widzialnych dla wszystkich oprócz Żydów.
+\w{19}Stanęli oni naprzeciw i napełnili wojsko przeciwników zamętem i trwogą, i spętali je niewzruszonymi okowami.
+\w{20}Także ciało króla przeszył dreszcz grozy, a zapomnienie ogarnęło jego zawziętą zuchwałość.
+\w{21}Bestie zawróciły zaś na podążające za nimi oddziały zbrojne, tratowały je i niosły im zagładę.
+
+\w{22}A gniew króla obrócił się w litość i łzy nad tym, co wcześniej sam zamierzył.
+\w{23}Usłyszawszy bowiem krzyk i ujrzawszy wszystkich leżących twarzą ku ziemi w oczekiwaniu na zgubę, zapłakał i z gniewem począł grozić swym przyjaciołom, mówiąc:
+\w{24}„Rządzicie samowolnie ponad królem i prześcignęliście tyranów w okrucieństwie, a nawet mnie samego, waszego dobroczyńcę, usiłujecie już pozbawić władzy i tchnienia życia, knując po kryjomu to, co nie służy królestwu!
+\w{25}Kto wypędził każdego z jego domu i bezrozumnie zgromadził tutaj tych, którzy wiernie strzegli dla nas twierdz tego kraju?
+\w{26}Kto w tak bezprawny sposób wydał na udręki ludzi, którzy od samego początku przewyższali wszystkie narody życzliwością wobec nas pod każdym względem i którzy wielokrotnie podejmowali najcięższe z ludzkich niebezpieczeństw?
+\w{27}Rozwiążcie, zrzućcie te niesprawiedliwe więzy! Odeślijcie ich w pokoju do ich własnych domów, przeprosiwszy za to, co uczyniono przedtem.
+\w{28}Uwolnijcie synów wszechmogącego, niebieskiego, żywego Boga, który od czasów naszych przodków aż po dziś dzień zapewnia naszym sprawom niezakłóconą trwałość i chwałę!”
+
+\w{29}Tak powiedział; oni zaś, w jednej chwili uwolnieni, błogosławili swojego świętego Boga Zbawiciela, ledwie uniknąwszy śmierci.
+\w{30}Następnie król, wróciwszy do miasta, przywołał zarządcę dochodów skarbowych i rozkazał dostarczać Żydom przez siedem dni wino oraz wszystko inne potrzebne do ucztowania, uznawszy, że w tym samym miejscu, w którym spodziewali się ponieść zagładę, powinni z wszelką radością obchodzić święto ocalenia.
+\w{31}Wówczas ci, którzy przedtem byli wzgardzeni i bliscy Hadesu — a raczej już na jego progu stali — zamiast gorzkiej i żałosnej śmierci urządzili ucztę dziękczynną za ocalenie i pełni wesela podzielili na miejsca biesiadne teren przygotowany na ich zagładę i grób.
+\w{32}Przerwawszy pełną bólu pieśń lamentów, podjęli ojczysty hymn, wychwalając Boga Zbawiciela i Sprawcę cudów, a odrzuciwszy wszelki jęk i zawodzenie, tworzyli korowody taneczne na znak spokojnej radości.
+\w{33}Podobnie także król, wydawszy z tej okazji wielką ucztę, nieustannie i okazale wysławiał niebiosa za niezwykłe ocalenie, jakie stało się jego udziałem.
+\w{34}Ci zaś, którzy wcześniej skazywali ich na zagładę i na żer dla ptaków oraz z radością sporządzali ich spis, jęknęli głośno, okryci wstydem, gdy ich ziejąca ogniem zuchwałość została bezsławnie ugaszona.
+\w{35}Żydzi natomiast, jak już powiedzieliśmy, urządziwszy wspomniane korowody, spędzali czas na ucztowaniu wśród radosnych pieśni dziękczynnych i psalmów.
+\w{36}Ustanowiwszy też w tej sprawie powszechne prawo dla całej swojej wspólnoty na obczyźnie z pokolenia na pokolenie, postanowili obchodzić wspomniane dni jako dni radości — nie dla pijatyk i łakomstwa, lecz z powodu ocalenia, jakie zyskało im działanie Boga.
+
+\w{37}Wystąpili również z prośbą do króla o zwolnienie ich do własnych domów.
+\w{38}Spisywano ich zaś od dwudziestego piątego dnia miesiąca Pachon do czwartego dnia miesiąca Epifi\footnote{Pachon i Epifi — dziewiąty i jedenasty miesiąc kalendarza egipskiego (rozdzielone miesiącem Payni; każdy liczył po 30~dni, stąd od 25 Pachon do 4 Epifi upływa dokładnie 40~dni).} — przez czterdzieści dni — natomiast ich zagładę wyznaczono od piątego do siódmego dnia Epifi, na trzy dni;
+\w{39}podczas nich też Władca wszystkiego, objawiwszy pełne chwały swe miłosierdzie, wszystkich razem ocalił bez żadnego uszczerbku.
+\w{40}Ucztowali więc, zaopatrywani we wszystko przez króla, aż do czternastego dnia tego miesiąca, w którym też złożyli prośbę o swoje zwolnienie.
+\w{41}Król zaś przychylił się do ich prośby i napisał dla nich poniższy list do strategów poszczególnych miast, wyrażający wielkodusznie jego życzliwą troskę:
+
+\rozdzial{7}
+
+\noindent
+\w{1}„Król Ptolemeusz Filopator strategom w Egipcie oraz wszystkim ustanowionym nad sprawami państwowymi — pozdrowienie i życzenia pomyślności.
+\w{2}My sami i nasze dzieci cieszymy się dobrym zdrowiem, gdyż wielki Bóg kieruje naszymi sprawami tak, jak tego pragniemy.
+
+\w{3}Niektórzy z przyjaciół królewskich, bardzo często przebywający u naszego boku, ze złej woli nakłonili nas do tego, abyśmy zebrali razem wszystkich Żydów żyjących pod naszym panowaniem i ukarali ich niesłychanymi karami przeznaczonymi dla buntowników,
+\w{4}twierdząc, że nasze sprawy nigdy nie zaznają trwałości z powodu wrogości, jaką oni żywią wobec wszystkich narodów, dopóki to nie zostanie wykonane.
+\w{5}Oni też sprowadzili ich w pętach wśród udręczeń jak niewolników, a raczej jak spiskowców, i bez żadnego dochodzenia ani przesłuchania usiłowali ich zgładzić, przyoblekszy się w okrucieństwo dziksze od obyczaju Scytów.
+
+\w{6}My jednak, zagroziwszy im nader surowo — zgodnie z łagodnością, jaką żywimy wobec wszystkich ludzi — ledwie darowaliśmy im życie; poznawszy zaś, że Bóg niebieski niezawodnie osłaniał Żydów, zawsze walcząc po ich stronie jak ojciec za swych synów,
+\w{7}a także rozważywszy niezachwianą, przyjacielską życzliwość, jaką okazują nam oraz naszym przodkom, sprawiedliwie uwolniliśmy ich od wszelkiego rodzaju oskarżeń.
+\w{8}Rozkazaliśmy też każdemu, by wszyscy powrócili do swoich domów w każdej miejscowości, i aby nikt w żaden sposób nie wyrządzał im krzywdy ani nie czynił im wymówek z powodu tego, co zaszło bezpodstawnie.
+\w{9}Wiedzcie bowiem, że jeśli uknujemy przeciwko nim jakąś niegodziwą intrygę albo w ogóle sprawimy im przykrość, będziemy mieli nieuchronnie i po wsze czasy przeciwko sobie nie człowieka, lecz Najwyższego Boga, Władcę wszelkiej mocy, który pomści te czyny. Bądźcie zdrowi”.
+
+\w{10}Otrzymawszy ten list, nie śpieszyli się natychmiast do wymarszu, lecz zwrócili się do króla z prośbą, aby ci spośród narodu żydowskiego, którzy dobrowolnie wystąpili przeciwko świętemu Bogu i przeciw Prawu Bożemu, ponieśli z ich rąk zasłużoną karę,
+\w{11}wskazując, że ci, którzy dla własnego brzucha przekroczyli Boże przykazania, nigdy nie będą życzliwi także wobec spraw królewskich.
+\w{12}On zaś, uznawszy, że mówią prawdę, i pochwaliwszy ich, udzielił im całkowitej swobody, aby w każdym miejscu podlegającym jego królestwu wytępili tych, którzy przekroczyli Prawo Boże — jawnie i bez potrzeby jakiegokolwiek królewskiego upoważnienia czy dochodzenia.
+\w{13}Wówczas ich kapłani i cały tłum, oddawszy mu cześć okrzykami, jak przystało, i zaintonowawszy „Alleluja”, wyruszyli z radością.
+\w{14}I tak każdego splamionego odstępstwem rodaka, który wpadł im w ręce po drodze, karali i zabijali ku publicznej przestrodze.
+\w{15}Tego zaś dnia zgładzili ponad trzystu mężów i dzień ten obchodzili jako święto wesela i radości, pokonawszy bezbożników.
+
+\w{16}Oni sami zaś, którzy trwali przy Bogu aż po próg śmierci, dostąpiwszy pełnej radości ocalenia, wyruszyli z miasta uwieńczeni wszelkiego rodzaju najwonniejszymi kwiatami, z weselem i okrzykami, wśród pieśni pochwalnych i harmonijnych hymnów, dziękując Bogu swoich ojców, wiekuistemu Zbawicielowi Izraela.
+\w{17}Przybywszy zaś do Ptolemaidy, zwanej z racji właściwości tego miejsca Różorodną\footnote{Gr. \textgreek{Πτολεμαῒς ῥοδοφόρος} — miasto portowe w Egipcie, zawdzięczające swój przydomek prawdopodobnie słynącym z obfitości ogrodom różanym.}, gdzie flotylla czekała na nich — zgodnie z ich wspólnym postanowieniem — przez siedem dni,
+\w{18}urządzili tam ucztę dziękczynną za ocalenie, a król wielkodusznie zaopatrzył każdego z nich we wszystko, co potrzebne na drogę powrotną aż do własnego domu.
+\w{19}Kiedy zaś przybyli bezpiecznie w pokoju wśród należnych dziękczynień, postanowili podobnie również i tamtejsze dni obchodzić uroczyście w radości przez cały czas swego pobytu na obczyźnie.
+\w{20}Poświęciwszy te dni zapisem na steli i założywszy dom modlitwy\footnote{Gr. \textgreek{προσευχή} — w Egipcie epoki hellenistycznej powszechne określenie żydowskiego domu modlitwy (synagogi).} na miejscu owej uczty, rozeszli się nietknięci, wolni i przepełnieni radością, bezpiecznie docierając lądem, morzem i rzeką z rozkazu króla, każdy w swoje rodzinne strony.
+\w{21}Zyskali też pośród wrogów większe niż przedtem poważanie, otoczeni chwałą i budzący respekt, i przez nikogo w najmniejszym stopniu nie zostali uszczupleni w swoim mieniu;
+\w{22}a wszyscy odzyskali według rejestru cały swój majątek, tak iż ci, którzy cokolwiek z niego posiadali, oddawali im to z najwyższym lękiem, gdyż Największy Bóg w pełni dokonał wielkich dzieł dla ich ocalenia.
+
+\w{23}Błogosławiony niech będzie Wybawiciel Izraela po wieczne czasy. Amen.
+
+\end{document}
