@@ -34,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="pl"
+            data-scroll-behavior="smooth"
             className={`${geistSans.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`}
         >
             <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-accent/15 selection:text-accent">
