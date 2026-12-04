@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { GITHUB_REPO_URL, type BookMeta } from "@/lib/books"
+import { GITHUB_REPO_URL, type BookMeta } from "@/lib/books-catalog"
 import { useReaderPrefs } from "@/lib/reader-prefs"
 import type {
     FootnoteEntry,
@@ -238,7 +238,6 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                 }`}
             >
                 <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
-                    {/* Skok do sekcji i rozdziałów */}
                     <nav
                         aria-label="Nawigacja po księdze"
                         className="flex flex-wrap items-center gap-1.5 text-xs"
@@ -248,8 +247,8 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                                 href="#wstep"
                                 className={`rounded-md px-2 py-1 font-medium transition-colors ${
                                     nightMode
-                                        ? "hover:bg-white/10 text-stone-300"
-                                        : "hover:bg-surface text-muted hover:text-foreground"
+                                        ? "text-stone-300 hover:bg-white/10"
+                                        : "text-muted hover:bg-surface hover:text-foreground"
                                 }`}
                             >
                                 Wstęp
@@ -300,7 +299,6 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                         )}
                     </nav>
 
-                    {/* Ustawienia czytnika */}
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                         <div
                             className={`flex items-center rounded-md border p-0.5 ${
@@ -390,7 +388,6 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
 
             {/* Główna kolumna książki */}
             <article className="mx-auto max-w-[68ch] px-5 py-10 sm:px-6 sm:py-14">
-                {/* WSTĘP */}
                 {parsed.introSections.length > 0 && (
                     <section
                         id="wstep"
@@ -410,7 +407,7 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                                 className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                                     nightMode
                                         ? "bg-white/10 text-stone-200 hover:bg-white/15"
-                                        : "bg-background text-muted hover:text-foreground border border-border"
+                                        : "border border-border bg-background text-muted hover:text-foreground"
                                 }`}
                             >
                                 {introOpen ? "Zwiń wstęp" : "Rozwiń wstęp"}
@@ -450,7 +447,6 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                     </section>
                 )}
 
-                {/* ROZDZIAŁY */}
                 <div className="mt-14 space-y-16 font-serif">
                     {parsed.chapters.map((chapter) => (
                         <section
@@ -598,7 +594,6 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                     ))}
                 </div>
 
-                {/* SPIS PRZYPISÓW NA DOLE */}
                 {parsed.footnotes.length > 0 && (
                     <section
                         id="przypisy"
