@@ -1,5 +1,13 @@
 export const GITHUB_REPO_URL = "https://github.com/Hostek/apokryfy-septuaginty"
 
+export const SITE_URL =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : "https://apokryfy-septuaginty.pl")
+
 export interface BookMeta {
     slug: string
     title: string
@@ -8,6 +16,7 @@ export interface BookMeta {
     version: string
     subtitle: string
     description: string
+    keywords?: string[]
     texFile: string
     pdfFileName: string
     status: "published" | "planned"
@@ -25,6 +34,15 @@ export const BOOKS_CATALOG: BookMeta[] = [
         subtitle: "Pismo międzytestamentalne • Przekład z języka greckiego",
         description:
             "Opowieść z czasów Ptolemeusza IV Filopatora o próbie wtargnięcia do Sanktuarium w Jerozolimie i ocaleniu Żydów aleksandryjskich na hipodromie.",
+        keywords: [
+            "3 Księga Machabejska",
+            "3 księga machabejska po polsku",
+            "Trzecia Księga Machabejska",
+            "3 Mch",
+            "Septuaginta po polsku",
+            "apokryfy Septuaginty",
+            "apokryfy Starego Testamentu",
+        ],
         texFile: "3-machabejska.tex",
         pdfFileName: "3-machabejska-v1.0.pdf",
         status: "published",

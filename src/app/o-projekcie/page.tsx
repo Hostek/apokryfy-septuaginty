@@ -1,10 +1,14 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { GITHUB_REPO_URL } from "@/lib/books"
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "O projekcie",
     description:
-        "Zasady powstawania przekładów, źródła greckie oraz status kanoniczny ksiąg w perspektywie katolickiej.",
+        "Zasady powstawania przekładów studyjnych z greckiej Septuaginty, źródła Rahlfsa, rola AI oraz status kanoniczny apokryfów w perspektywie katolickiej.",
+    alternates: {
+        canonical: "/o-projekcie",
+    },
 }
 
 export default function AboutPage() {
@@ -95,7 +99,7 @@ export default function AboutPage() {
                             href={GITHUB_REPO_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center rounded-lg bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent/90"
+                            className="inline-flex items-center rounded-lg bg-accent px-4 py-2 font-medium text-accent-foreground transition-colors hover:bg-accent/90"
                         >
                             Repozytorium na GitHubie →
                         </a>

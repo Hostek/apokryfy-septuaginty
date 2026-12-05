@@ -20,9 +20,28 @@ export async function generateMetadata({
     if (!meta) {
         return { title: "Nie znaleziono księgi" }
     }
+    const pageTitle = `${meta.title} po polsku (${meta.version})`
+    const pageDescription = `${meta.description} Pełny tekst księgi (${meta.chapterCount} rozdziałów) w polskim przekładzie z greckiej Septuaginty, ze wstępem, przypisami, PDF i źródłem LaTeX.`
+
     return {
-        title: `${meta.title} (${meta.version})`,
-        description: meta.description,
+        title: pageTitle,
+        description: pageDescription,
+        keywords: meta.keywords,
+        alternates: {
+            canonical: `/ksiegi/${meta.slug}`,
+        },
+        openGraph: {
+            type: "article",
+            locale: "pl_PL",
+            url: `/ksiegi/${meta.slug}`,
+            title: `${meta.title} — przekład z greki (${meta.version})`,
+            description: pageDescription,
+        },
+        twitter: {
+            card: "summary_large_image",
+            title: `${meta.title} po polsku (${meta.version})`,
+            description: pageDescription,
+        },
     }
 }
 

@@ -1,9 +1,16 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import {
     getPlannedBooks,
     getPublishedBooks,
     GITHUB_REPO_URL,
 } from "@/lib/books"
+
+export const metadata: Metadata = {
+    alternates: {
+        canonical: "/",
+    },
+}
 
 export default function HomePage() {
     const published = getPublishedBooks()
@@ -55,7 +62,7 @@ export default function HomePage() {
                     {published.map((book) => (
                         <article
                             key={book.slug}
-                            className="group rounded-xl border border-border bg-white/55 p-6 transition-colors hover:border-accent/40"
+                            className="group rounded-xl border border-border bg-card p-6 transition-colors hover:border-accent/40"
                         >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <div className="flex items-center gap-2.5">
@@ -91,7 +98,7 @@ export default function HomePage() {
                             <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
                                 <Link
                                     href={`/ksiegi/${book.slug}`}
-                                    className="rounded-lg bg-accent px-4 py-2 font-medium text-white transition-colors hover:bg-accent/90"
+                                    className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-foreground transition-colors hover:bg-accent/90"
                                 >
                                     Czytaj księgę →
                                 </Link>

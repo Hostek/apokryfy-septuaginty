@@ -1,8 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import {
+    useEffect,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from "react"
 import { GITHUB_REPO_URL, type BookMeta } from "@/lib/books-catalog"
-import { useReaderPrefs } from "@/lib/reader-prefs"
+import {
+    saveLastReadChapter,
+    useLastReadChapter,
+    useReaderPrefs,
+} from "@/lib/reader-prefs"
 import type {
     FootnoteEntry,
     InlineNode,
@@ -37,6 +46,11 @@ function splitParagraphIntoVerses(nodes: InlineNode[]): InlineNode[][] {
     return groups
 }
 
+function getVerseNumber(nodes: InlineNode[]): number | null {
+    const first = nodes[0]
+    return first && first.type === "verse" ? first.number : null
+}
+
 function collectFootnoteIds(nodes: InlineNode[]): number[] {
     const ids: number[] = []
     for (const node of nodes) {
@@ -49,17 +63,53 @@ function collectFootnoteIds(nodes: InlineNode[]): number[] {
     return ids
 }
 
-function IntroBlockView({
-    block,
-    nightMode,
-}: {
-    block: IntroBlock
-    nightMode: boolean
-}) {
+function subscribeHash(callback: () => void): () => void {
+    window.addEventListener("hashchange", callback)
+    window.addEventListener("popstate", callback)
+    return () => {
+        window.removeEventListener("hashchange", callback)
+        window.removeEventListener("popstate", callback)
+    }
+}
+
+function getHashSnapshot(): string {
+    return window.location.hash
+}
+
+function getHashServerSnapshot(): string {
+    return ""
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+    try {
+        if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text)
+            return true
+        }
+    } catch {
+        // przejście do metody awaryjnej poniżej
+    }
+    try {
+        const textarea = document.createElement("textarea")
+        textarea.value = text
+        textarea.setAttribute("readonly", "")
+        textarea.style.position = "fixed"
+        textarea.style.opacity = "0"
+        document.body.appendChild(textarea)
+        textarea.select()
+        const ok = document.execCommand("copy")
+        document.body.removeChild(textarea)
+        return ok
+    } catch {
+        return false
+    }
+}
+
+function IntroBlockView({ block }: { block: IntroBlock }) {
     if (block.type === "paragraph") {
         return (
             <p className="leading-[1.78]">
-                <InlineText nodes={block.content} nightMode={nightMode} />
+                <InlineText nodes={block.content} />
             </p>
         )
     }
@@ -74,11 +124,7 @@ function IntroBlockView({
             {block.items.map((itemBlocks, idx) => (
                 <li key={idx} className="space-y-2 leading-[1.75]">
                     {itemBlocks.map((childBlock, cIdx) => (
-                        <IntroBlockView
-                            key={cIdx}
-                            block={childBlock}
-                            nightMode={nightMode}
-                        />
+                        <IntroBlockView key={cIdx} block={childBlock} />
                     ))}
                 </li>
             ))}
@@ -88,20 +134,163 @@ function IntroBlockView({
 
 export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
     const [prefs, updatePrefs] = useReaderPrefs()
+    const savedChapter = useLastReadChapter(meta.slug)
+    const locationHash = useSyncExternalStore(
+        subscribeHash,
+        getHashSnapshot,
+        getHashServerSnapshot,
+    )
+
     const [activeFootnoteId, setActiveFootnoteId] = useState<number | null>(
         null,
     )
-    const [introOpen, setIntroOpen] = useState<boolean>(true)
+    const [introOverride, setIntroOverride] = useState<boolean | null>(null)
+    const [activeSection, setActiveSection] = useState<string | null>(null)
+    const [readProgress, setReadProgress] = useState<number>(0)
+    const [copiedVerseId, setCopiedVerseId] = useState<string | null>(null)
+    const [copyToast, setCopyToast] = useState<string | null>(null)
 
-    const nightMode = prefs.theme === "night"
+    const articleRef = useRef<HTMLElement | null>(null)
+    const navRef = useRef<HTMLElement | null>(null)
+    const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+    const introOpen = introOverride ?? !prefs.introCollapsedByDefault
+    const hashVerseId = locationHash.startsWith("#w-")
+        ? locationHash.slice(1)
+        : null
+    const highlightedVerseId = copiedVerseId ?? hashVerseId
 
     const footnotesMap = new Map<number, FootnoteEntry>()
     for (const fn of parsed.footnotes) {
         footnotesMap.set(fn.id, fn)
     }
 
+    useEffect(() => {
+        const sectionIds: string[] = []
+        if (parsed.introSections.length > 0) sectionIds.push("wstep")
+        for (const ch of parsed.chapters) {
+            sectionIds.push(`rozdzial-${ch.number}`)
+        }
+        if (parsed.footnotes.length > 0) sectionIds.push("przypisy")
+
+        let rafId = 0
+
+        const updateScrollState = () => {
+            rafId = 0
+            const article = articleRef.current
+            if (article) {
+                const rect = article.getBoundingClientRect()
+                const articleBottom = window.scrollY + rect.bottom
+                const maxScroll = Math.max(
+                    1,
+                    articleBottom - window.innerHeight,
+                )
+                const atPageBottom =
+                    window.innerHeight + window.scrollY >=
+                    document.documentElement.scrollHeight - 24
+                const rawPct = atPageBottom
+                    ? 100
+                    : (window.scrollY / maxScroll) * 100
+                const clamped = Math.min(
+                    100,
+                    Math.max(0, Math.round(rawPct * 10) / 10),
+                )
+                setReadProgress((prev) =>
+                    Math.abs(prev - clamped) >= 0.2 ||
+                    clamped === 0 ||
+                    clamped === 100
+                        ? clamped
+                        : prev,
+                )
+            }
+
+            const anchorY = 135
+            let current: string | null = null
+            for (const id of sectionIds) {
+                const el = document.getElementById(id)
+                if (!el) continue
+                if (el.getBoundingClientRect().top <= anchorY) {
+                    current = id
+                } else {
+                    break
+                }
+            }
+
+            setActiveSection((prev) => (prev === current ? prev : current))
+
+            if (current?.startsWith("rozdzial-")) {
+                const chNum = Number.parseInt(
+                    current.slice("rozdzial-".length),
+                    10,
+                )
+                if (!Number.isNaN(chNum)) {
+                    saveLastReadChapter(meta.slug, chNum)
+                }
+            }
+        }
+
+        const onScrollOrResize = () => {
+            if (rafId) return
+            rafId = window.requestAnimationFrame(updateScrollState)
+        }
+
+        rafId = window.requestAnimationFrame(updateScrollState)
+        window.addEventListener("scroll", onScrollOrResize, { passive: true })
+        window.addEventListener("resize", onScrollOrResize, { passive: true })
+
+        return () => {
+            if (rafId) window.cancelAnimationFrame(rafId)
+            window.removeEventListener("scroll", onScrollOrResize)
+            window.removeEventListener("resize", onScrollOrResize)
+        }
+    }, [meta.slug, parsed.chapters, parsed.footnotes.length, parsed.introSections.length])
+
+    useEffect(() => {
+        if (!activeSection || !navRef.current) return
+        const nav = navRef.current
+        if (nav.scrollWidth <= nav.clientWidth) return
+        const activeLink = nav.querySelector<HTMLElement>(
+            `[data-nav-id="${activeSection}"]`,
+        )
+        if (!activeLink) return
+        const targetLeft =
+            activeLink.offsetLeft -
+            nav.clientWidth / 2 +
+            activeLink.offsetWidth / 2
+        nav.scrollTo({
+            left: Math.max(0, targetLeft),
+            behavior: "smooth",
+        })
+    }, [activeSection])
+
+    useEffect(() => {
+        return () => {
+            if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+        }
+    }, [])
+
     const toggleFootnote = (id: number) => {
         setActiveFootnoteId((prev) => (prev === id ? null : id))
+    }
+
+    const handleCopyVerseLink = async (
+        chapterNumber: number,
+        verseNumber: number,
+    ) => {
+        const verseId = `w-${chapterNumber}-${verseNumber}`
+        const url = `${window.location.origin}${window.location.pathname}#${verseId}`
+        const copied = await copyToClipboard(url)
+        setCopiedVerseId(verseId)
+        setCopyToast(
+            copied
+                ? `Skopiowano link do wersetu ${chapterNumber},${verseNumber}`
+                : `Werset ${chapterNumber},${verseNumber} (#${verseId})`,
+        )
+        if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+        copyTimerRef.current = setTimeout(() => {
+            setCopiedVerseId(null)
+            setCopyToast(null)
+        }, 2600)
     }
 
     const proseSizeClass =
@@ -111,44 +300,33 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
               ? "text-[20px]"
               : "text-[18px]"
 
+    const hasResumeChapter =
+        savedChapter !== null &&
+        savedChapter > 1 &&
+        savedChapter <= meta.chapterCount
+
     return (
-        <div
-            className={`flex-1 transition-colors duration-200 ${
-                nightMode
-                    ? "bg-[#151412] text-[#e7e2d8]"
-                    : "bg-background text-foreground"
-            }`}
-        >
-            {/* Nagłówek wydania */}
-            <section
-                className={`border-b ${
-                    nightMode ? "border-white/10" : "border-border/80"
-                }`}
+        <div className="flex-1 bg-background text-foreground transition-colors duration-200">
+            {/* Cieniutki pasek postępu lektury na samej górze ekranu */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent"
             >
+                <div
+                    className="h-full bg-accent transition-[width] duration-100 ease-out"
+                    style={{ width: `${readProgress}%` }}
+                />
+            </div>
+
+            {/* Nagłówek wydania */}
+            <section className="border-b border-border/80">
                 <div className="mx-auto max-w-[68ch] px-5 py-10 sm:px-6 sm:py-14">
                     <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
-                        <span
-                            className={`rounded-full px-2.5 py-0.5 font-mono font-medium ${
-                                nightMode
-                                    ? "bg-amber-300/15 text-amber-200"
-                                    : "bg-accent/10 text-accent"
-                            }`}
-                        >
+                        <span className="rounded-full bg-accent/10 px-2.5 py-0.5 font-mono font-medium text-accent">
                             {meta.version}
                         </span>
-                        <span
-                            className={
-                                nightMode ? "text-stone-400" : "text-muted"
-                            }
-                        >
-                            {meta.subtitle}
-                        </span>
-                        <span
-                            lang="el"
-                            className={`font-serif ${
-                                nightMode ? "text-stone-400" : "text-muted"
-                            }`}
-                        >
+                        <span className="text-muted">{meta.subtitle}</span>
+                        <span lang="el" className="font-serif text-muted">
                             • {meta.greekTitle}
                         </span>
                     </div>
@@ -157,46 +335,47 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                         {meta.title}
                     </h1>
 
-                    <p
-                        className={`mt-4 font-serif text-base italic leading-relaxed sm:text-lg ${
-                            nightMode ? "text-stone-300" : "text-muted"
-                        }`}
-                    >
+                    <p className="mt-4 font-serif text-base italic leading-relaxed text-muted sm:text-lg">
                         {meta.description}
                     </p>
 
                     <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
-                        <a
-                            href="#rozdzial-1"
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 font-medium transition-colors ${
-                                nightMode
-                                    ? "bg-amber-200 text-stone-900 hover:bg-amber-100"
-                                    : "bg-accent text-white hover:bg-accent/90"
-                            }`}
-                        >
-                            Przejdź do Rozdziału 1 ↓
-                        </a>
+                        {hasResumeChapter ? (
+                            <>
+                                <a
+                                    href={`#rozdzial-${savedChapter}`}
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 font-medium text-accent-foreground transition-colors hover:bg-accent/90"
+                                >
+                                    Czytaj dalej (Rozdział {savedChapter}) ↓
+                                </a>
+                                <a
+                                    href="#rozdzial-1"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 font-medium transition-colors hover:bg-surface"
+                                >
+                                    Od początku
+                                </a>
+                            </>
+                        ) : (
+                            <a
+                                href="#rozdzial-1"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 font-medium text-accent-foreground transition-colors hover:bg-accent/90"
+                            >
+                                Przejdź do Rozdziału 1 ↓
+                            </a>
+                        )}
 
                         {hasPdfDownload ? (
                             <a
                                 href={`/downloads/${meta.pdfFileName}`}
                                 download
-                                className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 font-medium transition-colors ${
-                                    nightMode
-                                        ? "border-white/15 hover:bg-white/5"
-                                        : "border-border bg-white/60 hover:bg-surface"
-                                }`}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 font-medium transition-colors hover:bg-surface"
                             >
                                 Pobierz PDF ({meta.version})
                             </a>
                         ) : (
                             <span
                                 title={`Dodaj plik public/downloads/${meta.pdfFileName}, aby włączyć pobieranie PDF`}
-                                className={`inline-flex items-center rounded-lg border border-dashed px-3.5 py-2 text-xs ${
-                                    nightMode
-                                        ? "border-white/15 text-stone-400"
-                                        : "border-border text-muted"
-                                }`}
+                                className="inline-flex items-center rounded-lg border border-dashed border-border px-3.5 py-2 text-xs text-muted"
                             >
                                 PDF w przygotowaniu
                             </span>
@@ -204,11 +383,7 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
 
                         <a
                             href={`/ksiegi/${meta.slug}/tex`}
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 font-medium transition-colors ${
-                                nightMode
-                                    ? "border-white/15 hover:bg-white/5"
-                                    : "border-border bg-white/60 hover:bg-surface"
-                            }`}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 font-medium transition-colors hover:bg-surface"
                         >
                             Źródło (.tex)
                         </a>
@@ -217,11 +392,7 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                             href={`${GITHUB_REPO_URL}/blob/main/content/tex/${meta.texFile}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`ml-auto text-xs underline underline-offset-4 ${
-                                nightMode
-                                    ? "text-stone-400 hover:text-stone-200"
-                                    : "text-muted hover:text-foreground"
-                            }`}
+                            className="ml-auto text-xs text-muted underline underline-offset-4 hover:text-foreground"
                         >
                             GitHub / Zgłoś błąd
                         </a>
@@ -230,66 +401,67 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
             </section>
 
             {/* Przyklejony pasek nawigacji i ustawień czytnika */}
-            <div
-                className={`sticky top-0 z-20 border-b backdrop-blur-md ${
-                    nightMode
-                        ? "border-white/10 bg-[#151412]/90"
-                        : "border-border/80 bg-background/90"
-                }`}
-            >
-                <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-2.5 sm:px-8">
+            <div className="sticky top-0 z-20 border-b border-border/80 bg-background/90 backdrop-blur-md">
+                <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2.5 px-5 py-2.5 sm:px-8">
                     <nav
+                        ref={navRef}
                         aria-label="Nawigacja po księdze"
-                        className="flex flex-wrap items-center gap-1.5 text-xs"
+                        className="flex max-w-full items-center gap-1 overflow-x-auto text-xs sm:flex-wrap"
                     >
                         {parsed.introSections.length > 0 && (
                             <a
                                 href="#wstep"
-                                className={`rounded-md px-2 py-1 font-medium transition-colors ${
-                                    nightMode
-                                        ? "text-stone-300 hover:bg-white/10"
+                                data-nav-id="wstep"
+                                aria-current={
+                                    activeSection === "wstep"
+                                        ? "location"
+                                        : undefined
+                                }
+                                className={`shrink-0 rounded-md px-2 py-1 font-medium transition-colors ${
+                                    activeSection === "wstep"
+                                        ? "bg-accent/15 font-semibold text-accent"
                                         : "text-muted hover:bg-surface hover:text-foreground"
                                 }`}
                             >
                                 Wstęp
                             </a>
                         )}
-                        <span
-                            className={
-                                nightMode ? "text-stone-600" : "text-border"
-                            }
-                        >
-                            |
-                        </span>
-                        {parsed.chapters.map((ch) => (
-                            <a
-                                key={ch.number}
-                                href={`#rozdzial-${ch.number}`}
-                                className={`rounded-md px-2 py-1 font-mono transition-colors ${
-                                    nightMode
-                                        ? "text-stone-300 hover:bg-white/10"
-                                        : "text-muted hover:bg-surface hover:text-foreground"
-                                }`}
-                            >
-                                R.{ch.number}
-                            </a>
-                        ))}
+                        <span className="shrink-0 text-border">|</span>
+                        {parsed.chapters.map((ch) => {
+                            const sectionId = `rozdzial-${ch.number}`
+                            const isActive = activeSection === sectionId
+                            return (
+                                <a
+                                    key={ch.number}
+                                    href={`#${sectionId}`}
+                                    data-nav-id={sectionId}
+                                    aria-current={
+                                        isActive ? "location" : undefined
+                                    }
+                                    className={`shrink-0 rounded-md px-2 py-1 font-mono transition-colors ${
+                                        isActive
+                                            ? "bg-accent/15 font-semibold text-accent ring-1 ring-accent/25"
+                                            : "text-muted hover:bg-surface hover:text-foreground"
+                                    }`}
+                                >
+                                    R.{ch.number}
+                                </a>
+                            )
+                        })}
                         {parsed.footnotes.length > 0 && (
                             <>
-                                <span
-                                    className={
-                                        nightMode
-                                            ? "text-stone-600"
-                                            : "text-border"
-                                    }
-                                >
-                                    |
-                                </span>
+                                <span className="shrink-0 text-border">|</span>
                                 <a
                                     href="#przypisy"
-                                    className={`rounded-md px-2 py-1 transition-colors ${
-                                        nightMode
-                                            ? "text-stone-300 hover:bg-white/10"
+                                    data-nav-id="przypisy"
+                                    aria-current={
+                                        activeSection === "przypisy"
+                                            ? "location"
+                                            : undefined
+                                    }
+                                    className={`shrink-0 rounded-md px-2 py-1 transition-colors ${
+                                        activeSection === "przypisy"
+                                            ? "bg-accent/15 font-semibold text-accent"
                                             : "text-muted hover:bg-surface hover:text-foreground"
                                     }`}
                                 >
@@ -300,11 +472,7 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                     </nav>
 
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <div
-                            className={`flex items-center rounded-md border p-0.5 ${
-                                nightMode ? "border-white/15" : "border-border"
-                            }`}
-                        >
+                        <div className="flex items-center rounded-md border border-border p-0.5">
                             {(["sm", "md", "lg"] as const).map((size) => (
                                 <button
                                     key={size}
@@ -315,12 +483,8 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                                     aria-label={`Rozmiar tekstu ${size}`}
                                     className={`cursor-pointer rounded px-2 py-0.5 font-medium transition-colors ${
                                         prefs.fontSize === size
-                                            ? nightMode
-                                                ? "bg-white/15 text-white"
-                                                : "bg-surface text-foreground"
-                                            : nightMode
-                                              ? "text-stone-400 hover:text-stone-200"
-                                              : "text-muted hover:text-foreground"
+                                            ? "bg-surface text-foreground"
+                                            : "text-muted hover:text-foreground"
                                     }`}
                                 >
                                     {size === "sm"
@@ -342,11 +506,7 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                                             : "continuous",
                                 })
                             }
-                            className={`cursor-pointer rounded-md border px-2.5 py-1 transition-colors ${
-                                nightMode
-                                    ? "border-white/15 text-stone-300 hover:bg-white/10"
-                                    : "border-border text-muted hover:bg-surface hover:text-foreground"
-                            }`}
+                            className="cursor-pointer rounded-md border border-border px-2.5 py-1 text-muted transition-colors hover:bg-surface hover:text-foreground"
                         >
                             {prefs.layout === "continuous"
                                 ? "Układ: akapity"
@@ -358,60 +518,57 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                             onClick={() =>
                                 updatePrefs({ showVerses: !prefs.showVerses })
                             }
-                            className={`cursor-pointer rounded-md border px-2.5 py-1 transition-colors ${
-                                nightMode
-                                    ? "border-white/15 text-stone-300 hover:bg-white/10"
-                                    : "border-border text-muted hover:bg-surface hover:text-foreground"
-                            }`}
+                            className="cursor-pointer rounded-md border border-border px-2.5 py-1 text-muted transition-colors hover:bg-surface hover:text-foreground"
                         >
                             {prefs.showVerses ? "Numery: wł." : "Numery: wył."}
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() =>
-                                updatePrefs({
-                                    theme: nightMode ? "paper" : "night",
-                                })
-                            }
-                            className={`cursor-pointer rounded-md border px-2.5 py-1 font-medium transition-colors ${
-                                nightMode
-                                    ? "border-amber-300/30 bg-amber-300/10 text-amber-200 hover:bg-amber-300/20"
-                                    : "border-border bg-surface/80 text-foreground hover:bg-surface"
-                            }`}
-                        >
-                            {nightMode ? "Tryb: Papier" : "Tryb: Noc"}
                         </button>
                     </div>
                 </div>
             </div>
 
             {/* Główna kolumna książki */}
-            <article className="mx-auto max-w-[68ch] px-5 py-10 sm:px-6 sm:py-14">
+            <article
+                ref={articleRef}
+                className="mx-auto max-w-[68ch] px-5 py-10 sm:px-6 sm:py-14"
+            >
                 {parsed.introSections.length > 0 && (
                     <section
                         id="wstep"
-                        className={`scroll-mt-20 rounded-xl border p-6 sm:p-8 ${
-                            nightMode
-                                ? "border-white/10 bg-white/[0.03]"
-                                : "border-border/80 bg-surface/45"
-                        }`}
+                        className="scroll-mt-20 rounded-xl border border-border/80 bg-surface/45 p-6 sm:p-8"
                     >
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                             <h2 className="font-serif text-2xl font-bold tracking-tight">
                                 Wstęp
                             </h2>
-                            <button
-                                type="button"
-                                onClick={() => setIntroOpen((o) => !o)}
-                                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                                    nightMode
-                                        ? "bg-white/10 text-stone-200 hover:bg-white/15"
-                                        : "border border-border bg-background text-muted hover:text-foreground"
-                                }`}
-                            >
-                                {introOpen ? "Zwiń wstęp" : "Rozwiń wstęp"}
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        updatePrefs({
+                                            introCollapsedByDefault:
+                                                !prefs.introCollapsedByDefault,
+                                        })
+                                        setIntroOverride(null)
+                                    }}
+                                    title="Zapamiętaj zwinięcie Wstępu na stałe w preferencjach"
+                                    className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                                        prefs.introCollapsedByDefault
+                                            ? "border-accent/35 bg-accent/10 text-accent"
+                                            : "border-border bg-background/70 text-muted hover:text-foreground"
+                                    }`}
+                                >
+                                    {prefs.introCollapsedByDefault
+                                        ? "Domyślnie zwinięty ✓"
+                                        : "Zwijaj na stałe"}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setIntroOverride(!introOpen)}
+                                    className="cursor-pointer rounded-md border border-border bg-background px-3 py-1 text-xs font-medium text-muted transition-colors hover:text-foreground"
+                                >
+                                    {introOpen ? "Zwiń wstęp" : "Rozwiń wstęp"}
+                                </button>
+                            </div>
                         </div>
 
                         {introOpen && (
@@ -420,13 +577,7 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                             >
                                 {parsed.introSections.map((section) => (
                                     <div key={section.id} className="space-y-3">
-                                        <h3
-                                            className={`font-sans text-sm font-semibold uppercase tracking-wider ${
-                                                nightMode
-                                                    ? "text-amber-200/90"
-                                                    : "text-accent"
-                                            }`}
-                                        >
+                                        <h3 className="font-sans text-sm font-semibold uppercase tracking-wider text-accent">
                                             {section.title}
                                         </h3>
                                         <div className="space-y-3.5">
@@ -435,7 +586,6 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                                                     <IntroBlockView
                                                         key={bIdx}
                                                         block={block}
-                                                        nightMode={nightMode}
                                                     />
                                                 ),
                                             )}
@@ -454,20 +604,24 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                             id={`rozdzial-${chapter.number}`}
                             className="scroll-mt-20"
                         >
-                            <div className="mb-8 flex items-center gap-4">
-                                <div
-                                    className={`h-px flex-1 ${
-                                        nightMode ? "bg-white/10" : "bg-border"
-                                    }`}
-                                />
-                                <h2 className="text-center font-serif text-2xl font-bold tracking-wide sm:text-3xl">
+                            <div className="mb-8 flex items-center gap-3">
+                                <div className="h-px flex-1 bg-border" />
+                                <span
+                                    aria-hidden="true"
+                                    className="text-xs text-accent/70"
+                                >
+                                    ◇
+                                </span>
+                                <h2 className="px-1 text-center font-serif text-2xl font-bold tracking-wide sm:text-3xl">
                                     Rozdział {chapter.number}
                                 </h2>
-                                <div
-                                    className={`h-px flex-1 ${
-                                        nightMode ? "bg-white/10" : "bg-border"
-                                    }`}
-                                />
+                                <span
+                                    aria-hidden="true"
+                                    className="text-xs text-accent/70"
+                                >
+                                    ◇
+                                </span>
+                                <div className="h-px flex-1 bg-border" />
                             </div>
 
                             <div className={`space-y-5 ${proseSizeClass}`}>
@@ -481,81 +635,155 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                                         )
                                             ? footnotesMap.get(activeFootnoteId)
                                             : undefined
+                                    const verseGroups =
+                                        splitParagraphIntoVerses(paragraph)
 
                                     return (
                                         <div key={pIdx} className="space-y-3">
                                             {prefs.layout === "continuous" ? (
-                                                <p className="leading-[1.82] sm:text-justify">
-                                                    <InlineText
-                                                        nodes={paragraph}
-                                                        chapterNumber={
-                                                            chapter.number
-                                                        }
-                                                        showVerses={
-                                                            prefs.showVerses
-                                                        }
-                                                        activeFootnoteId={
-                                                            activeFootnoteId
-                                                        }
-                                                        onToggleFootnote={
-                                                            toggleFootnote
-                                                        }
-                                                        nightMode={nightMode}
-                                                    />
+                                                <p
+                                                    className={`leading-[1.82] sm:text-justify ${
+                                                        pIdx === 0
+                                                            ? "flow-root"
+                                                            : ""
+                                                    }`}
+                                                >
+                                                    {verseGroups.map(
+                                                        (verseNodes, vIdx) => {
+                                                            const verseNum =
+                                                                getVerseNumber(
+                                                                    verseNodes,
+                                                                )
+                                                            const verseId =
+                                                                verseNum !==
+                                                                null
+                                                                    ? `w-${chapter.number}-${verseNum}`
+                                                                    : undefined
+                                                            const isHighlighted =
+                                                                verseId !==
+                                                                    undefined &&
+                                                                highlightedVerseId ===
+                                                                    verseId
+                                                            return (
+                                                                <span
+                                                                    key={vIdx}
+                                                                >
+                                                                    {vIdx > 0 &&
+                                                                        " "}
+                                                                    <span
+                                                                        id={
+                                                                            verseId
+                                                                        }
+                                                                        className={`scroll-mt-24 transition-colors duration-500 ${
+                                                                            isHighlighted
+                                                                                ? "rounded bg-highlight px-1 -mx-0.5 ring-1 ring-accent/25"
+                                                                                : ""
+                                                                        }`}
+                                                                    >
+                                                                        <InlineText
+                                                                            nodes={
+                                                                                verseNodes
+                                                                            }
+                                                                            chapterNumber={
+                                                                                chapter.number
+                                                                            }
+                                                                            showVerses={
+                                                                                prefs.showVerses
+                                                                            }
+                                                                            activeFootnoteId={
+                                                                                activeFootnoteId
+                                                                            }
+                                                                            onToggleFootnote={
+                                                                                toggleFootnote
+                                                                            }
+                                                                            onCopyVerseLink={
+                                                                                handleCopyVerseLink
+                                                                            }
+                                                                            dropCap={
+                                                                                pIdx ===
+                                                                                    0 &&
+                                                                                vIdx ===
+                                                                                    0
+                                                                            }
+                                                                            omitVerseId
+                                                                        />
+                                                                    </span>
+                                                                </span>
+                                                            )
+                                                        },
+                                                    )}
                                                 </p>
                                             ) : (
                                                 <div className="space-y-2.5">
-                                                    {splitParagraphIntoVerses(
-                                                        paragraph,
-                                                    ).map(
-                                                        (verseNodes, vIdx) => (
-                                                            <p
-                                                                key={vIdx}
-                                                                className="leading-[1.78]"
-                                                            >
-                                                                <InlineText
-                                                                    nodes={
-                                                                        verseNodes
-                                                                    }
-                                                                    chapterNumber={
-                                                                        chapter.number
-                                                                    }
-                                                                    showVerses={
-                                                                        prefs.showVerses
-                                                                    }
-                                                                    activeFootnoteId={
-                                                                        activeFootnoteId
-                                                                    }
-                                                                    onToggleFootnote={
-                                                                        toggleFootnote
-                                                                    }
-                                                                    nightMode={
-                                                                        nightMode
-                                                                    }
-                                                                />
-                                                            </p>
-                                                        ),
+                                                    {verseGroups.map(
+                                                        (verseNodes, vIdx) => {
+                                                            const verseNum =
+                                                                getVerseNumber(
+                                                                    verseNodes,
+                                                                )
+                                                            const verseId =
+                                                                verseNum !==
+                                                                null
+                                                                    ? `w-${chapter.number}-${verseNum}`
+                                                                    : undefined
+                                                            const isHighlighted =
+                                                                verseId !==
+                                                                    undefined &&
+                                                                highlightedVerseId ===
+                                                                    verseId
+                                                            const isDropCap =
+                                                                pIdx === 0 &&
+                                                                vIdx === 0
+                                                            return (
+                                                                <p
+                                                                    key={vIdx}
+                                                                    id={verseId}
+                                                                    className={`scroll-mt-24 leading-[1.78] transition-colors duration-500 ${
+                                                                        isDropCap
+                                                                            ? "flow-root"
+                                                                            : ""
+                                                                    } ${
+                                                                        isHighlighted
+                                                                            ? "rounded-md bg-highlight px-2 py-0.5 -mx-2 ring-1 ring-accent/25"
+                                                                            : ""
+                                                                    }`}
+                                                                >
+                                                                    <InlineText
+                                                                        nodes={
+                                                                            verseNodes
+                                                                        }
+                                                                        chapterNumber={
+                                                                            chapter.number
+                                                                        }
+                                                                        showVerses={
+                                                                            prefs.showVerses
+                                                                        }
+                                                                        activeFootnoteId={
+                                                                            activeFootnoteId
+                                                                        }
+                                                                        onToggleFootnote={
+                                                                            toggleFootnote
+                                                                        }
+                                                                        onCopyVerseLink={
+                                                                            handleCopyVerseLink
+                                                                        }
+                                                                        dropCap={
+                                                                            isDropCap
+                                                                        }
+                                                                        omitVerseId
+                                                                    />
+                                                                </p>
+                                                            )
+                                                        },
                                                     )}
                                                 </div>
                                             )}
 
                                             {activeFootnote && (
-                                                <div
-                                                    className={`rounded-lg border px-4 py-3 font-serif text-[0.86em] leading-relaxed ${
-                                                        nightMode
-                                                            ? "border-amber-300/25 bg-amber-300/10 text-stone-200"
-                                                            : "border-accent/25 bg-surface text-foreground"
-                                                    }`}
-                                                >
+                                                <div className="rounded-lg border border-accent/25 bg-surface px-4 py-3 font-serif text-[0.86em] leading-relaxed text-foreground">
                                                     <div className="flex items-start justify-between gap-3">
                                                         <div>
-                                                            <span
-                                                                className={`mr-2 font-sans text-xs font-semibold ${
-                                                                    nightMode
-                                                                        ? "text-amber-200"
-                                                                        : "text-accent"
-                                                                }`}
-                                                            >
+                                                            <span className="mr-2 font-sans text-xs font-semibold text-accent">
                                                                 Przypis [
                                                                 {
                                                                     activeFootnote.id
@@ -565,9 +793,6 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                                                             <InlineText
                                                                 nodes={
                                                                     activeFootnote.content
-                                                                }
-                                                                nightMode={
-                                                                    nightMode
                                                                 }
                                                             />
                                                         </div>
@@ -594,12 +819,20 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                     ))}
                 </div>
 
+                {/* Ozdobny separator z rombem ◇ (nawiązanie do strony tytułowej w .tex) */}
+                <div
+                    aria-hidden="true"
+                    className="mt-14 flex items-center justify-center gap-4"
+                >
+                    <div className="h-px w-20 bg-border" />
+                    <span className="text-sm text-accent/70">◇</span>
+                    <div className="h-px w-20 bg-border" />
+                </div>
+
                 {parsed.footnotes.length > 0 && (
                     <section
                         id="przypisy"
-                        className={`mt-16 scroll-mt-20 border-t pt-10 ${
-                            nightMode ? "border-white/10" : "border-border"
-                        }`}
+                        className="mt-12 scroll-mt-20 border-t border-border pt-10"
                     >
                         <h2 className="font-serif text-xl font-bold">
                             Przypisy do przekładu
@@ -607,13 +840,7 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                         <ol className="mt-5 space-y-3 font-serif text-sm leading-relaxed">
                             {parsed.footnotes.map((fn) => (
                                 <li key={fn.id} className="flex gap-3">
-                                    <span
-                                        className={`shrink-0 font-sans text-xs font-semibold ${
-                                            nightMode
-                                                ? "text-amber-200"
-                                                : "text-accent"
-                                        }`}
-                                    >
+                                    <span className="shrink-0 font-sans text-xs font-semibold text-accent">
                                         [{fn.id}]
                                     </span>
                                     <div>
@@ -621,20 +848,13 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                                             fn.verseNumber !== null && (
                                                 <a
                                                     href={`#w-${fn.chapterNumber}-${fn.verseNumber}`}
-                                                    className={`mr-2 font-sans text-xs underline underline-offset-2 ${
-                                                        nightMode
-                                                            ? "text-stone-400 hover:text-stone-200"
-                                                            : "text-muted hover:text-foreground"
-                                                    }`}
+                                                    className="mr-2 font-sans text-xs text-muted underline underline-offset-2 hover:text-foreground"
                                                 >
                                                     {fn.chapterNumber},
                                                     {fn.verseNumber}
                                                 </a>
                                             )}
-                                        <InlineText
-                                            nodes={fn.content}
-                                            nightMode={nightMode}
-                                        />
+                                        <InlineText nodes={fn.content} />
                                     </div>
                                 </li>
                             ))}
@@ -642,6 +862,17 @@ export function BookReader({ meta, parsed, hasPdfDownload }: BookReaderProps) {
                     </section>
                 )}
             </article>
+
+            {/* Powiadomienie po skopiowaniu linku do wersetu */}
+            {copyToast && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className="fixed bottom-5 right-5 z-50 rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-medium text-foreground shadow-lg"
+                >
+                    {copyToast}
+                </div>
+            )}
         </div>
     )
 }

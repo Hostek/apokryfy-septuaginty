@@ -1,12 +1,28 @@
 @import "tailwindcss";
 
-:root {
+:root,
+html[data-theme="paper"] {
     --background: #fbf8f1;
     --foreground: #1e1b18;
     --muted: #6b6257;
     --border: #e6dfd1;
     --accent: #7b1e26;
+    --accent-foreground: #ffffff;
     --surface: #f4efe3;
+    --card: rgba(255, 255, 255, 0.55);
+    --highlight: rgba(123, 30, 38, 0.12);
+}
+
+html[data-theme="night"] {
+    --background: #151412;
+    --foreground: #e7e2d8;
+    --muted: #a8a29e;
+    --border: rgba(255, 255, 255, 0.11);
+    --accent: #f3c669;
+    --accent-foreground: #1c1917;
+    --surface: #1e1c19;
+    --card: rgba(255, 255, 255, 0.035);
+    --highlight: rgba(243, 198, 105, 0.16);
 }
 
 @theme inline {
@@ -15,7 +31,10 @@
     --color-muted: var(--muted);
     --color-border: var(--border);
     --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
     --color-surface: var(--surface);
+    --color-card: var(--card);
+    --color-highlight: var(--highlight);
     --font-serif: var(--font-literata), Georgia, "Times New Roman", serif;
     --font-sans: var(--font-geist-sans), system-ui, sans-serif;
     --font-mono: var(--font-geist-mono), monospace;
@@ -29,4 +48,16 @@ body {
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+}
+
+/* Subtelny inicjał na początku pierwszego akapitu każdego rozdziału */
+.chapter-dropcap::first-letter {
+    float: left;
+    font-family: var(--font-serif);
+    font-size: 3.15em;
+    line-height: 0.84;
+    font-weight: 700;
+    padding-top: 0.06em;
+    padding-right: 0.14em;
+    color: var(--accent);
 }
