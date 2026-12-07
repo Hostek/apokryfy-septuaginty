@@ -31,13 +31,19 @@ export default function AboutPage() {
                         >
                             3. Księga Machabejska
                         </Link>
-                        , 4. Księga Machabejska, Psalmy Salomona czy 3. Księga
-                        Ezdrasza są w darmowym polskim internecie niemal
-                        nieobecne albo krążą w postaci starych, nieczytelnych
-                        tłumaczeń z języka angielskiego. Ten projekt ma
-                        udostępnić je za darmo w czystej, typograficznie
-                        zadbanej formie — zarówno do czytania na ekranie, jak i
-                        do druku w PDF.
+                        ,{" "}
+                        <Link
+                            href="/ksiegi/4-machabejska"
+                            className="underline decoration-border underline-offset-4 hover:text-accent"
+                        >
+                            4. Księga Machabejska
+                        </Link>
+                        , Psalmy Salomona czy 3. Księga Ezdrasza są w darmowym
+                        polskim internecie niemal nieobecne albo krążą w postaci
+                        starych, nieczytelnych tłumaczeń z języka angielskiego.
+                        Ten projekt ma udostępnić je za darmo w czystej,
+                        typograficznie zadbanej formie — zarówno do czytania na
+                        ekranie, jak i do druku w PDF.
                     </p>
                 </section>
 
