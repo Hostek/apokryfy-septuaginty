@@ -1,5 +1,7 @@
 combined_code.*
 
+*.pdf
+
 *.aux
 *.log
 
