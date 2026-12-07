@@ -7,7 +7,7 @@ Projekt gromadzi pisma międzytestamentalne nieobecne w kanonie Biblii katolicki
 - **Repozytorium:** https://github.com/Hostek/apokryfy-septuaginty
 - **Stan ksiąg:**
   - `Trzecia Księga Machabejska` — **v1.0** (dostępna online i w LaTeX)
-  - `Czwarta Księga Machabejska` — *w planach*
+  - `Czwarta Księga Machabejska` — **v1.0** (dostępna online i w LaTeX)
   - `Psalmy Salomona` — *w planach*
   - `Modlitwa Manassesa i Psalm 151` — *w planach*
 
