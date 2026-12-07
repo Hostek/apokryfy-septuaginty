@@ -16,6 +16,13 @@ export default function HomePage() {
     const published = getPublishedBooks()
     const planned = getPlannedBooks()
 
+    const plannedGridCols =
+        planned.length === 1
+            ? "sm:grid-cols-1"
+            : planned.length === 2
+              ? "sm:grid-cols-2"
+              : "sm:grid-cols-3"
+
     return (
         <main className="mx-auto w-full max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
             {/* Hero */}
@@ -54,7 +61,11 @@ export default function HomePage() {
                     </h2>
                     <span className="font-mono text-xs text-muted">
                         {published.length}{" "}
-                        {published.length === 1 ? "księga" : "księgi"}
+                        {published.length === 1
+                            ? "księga"
+                            : published.length < 5
+                              ? "księgi"
+                              : "ksiąg"}
                     </span>
                 </div>
 
@@ -115,45 +126,47 @@ export default function HomePage() {
             </section>
 
             {/* Zapowiedzi */}
-            <section className="mt-14">
-                <div className="mb-5 flex items-baseline justify-between border-b border-border pb-3">
-                    <h2 className="font-serif text-xl font-bold text-foreground/90">
-                        Kolejne teksty w planach
-                    </h2>
-                    <a
-                        href={GITHUB_REPO_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-muted underline underline-offset-4 hover:text-foreground"
-                    >
-                        Śledź postępy na GitHubie
-                    </a>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-3">
-                    {planned.map((book) => (
-                        <div
-                            key={book.slug}
-                            className="rounded-xl border border-dashed border-border bg-surface/30 p-5"
+            {planned.length > 0 && (
+                <section className="mt-14">
+                    <div className="mb-5 flex items-baseline justify-between border-b border-border pb-3">
+                        <h2 className="font-serif text-xl font-bold text-foreground/90">
+                            Kolejne teksty w planach
+                        </h2>
+                        <a
+                            href={GITHUB_REPO_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-muted underline underline-offset-4 hover:text-foreground"
                         >
-                            <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                                <span className="font-mono uppercase">
-                                    {book.version}
-                                </span>
-                                <span lang="el" className="font-serif">
-                                    {book.greekTitle}
-                                </span>
+                            Śledź postępy na GitHubie
+                        </a>
+                    </div>
+
+                    <div className={`grid gap-4 ${plannedGridCols}`}>
+                        {planned.map((book) => (
+                            <div
+                                key={book.slug}
+                                className="rounded-xl border border-dashed border-border bg-surface/30 p-5"
+                            >
+                                <div className="flex items-center justify-between gap-2 text-xs text-muted">
+                                    <span className="font-mono uppercase">
+                                        {book.version}
+                                    </span>
+                                    <span lang="el" className="font-serif">
+                                        {book.greekTitle}
+                                    </span>
+                                </div>
+                                <h3 className="mt-2 font-serif text-lg font-semibold">
+                                    {book.title}
+                                </h3>
+                                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                                    {book.description}
+                                </p>
                             </div>
-                            <h3 className="mt-2 font-serif text-lg font-semibold">
-                                {book.title}
-                            </h3>
-                            <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                                {book.description}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-            </section>
+                        ))}
+                    </div>
+                </section>
+            )}
         </main>
     )
 }
