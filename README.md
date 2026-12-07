@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Apokryfy Septuaginty
 
-## Getting Started
+Otwarte, darmowe wydania studyjne niekanonicznych ksiąg greckiej Biblii (**Septuaginty / LXX**) w języku polskim — w formie czytelnej strony internetowej, plików PDF do druku oraz źródeł LaTeX (`.tex`).
 
-First, run the development server:
+Projekt gromadzi pisma międzytestamentalne nieobecne w kanonie Biblii katolickiej (m.in. 3. i 4. Księgę Machabejską, Psalmy Salomona, Modlitwę Manassesa oraz Psalm 151).
+
+- **Repozytorium:** https://github.com/Hostek/apokryfy-septuaginty
+- **Stan ksiąg:**
+  - `Trzecia Księga Machabejska` — **v1.0** (dostępna online i w LaTeX)
+  - `Czwarta Księga Machabejska` — *w planach*
+  - `Psalmy Salomona` — *w planach*
+  - `Modlitwa Manassesa i Psalm 151` — *w planach*
+
+---
+
+## Metodologia i zastrzeżenie naukowe
+
+Przekłady powstają bezpośrednio na podstawie greckiego tekstu krytycznego Septuaginty (edycja A. Rahlfsa) przy wsparciu modeli językowych AI oraz ręcznej redakcji.
+
+Mają one charakter **pomocniczy, roboczy i lekturowy**. Do cytowań naukowych i pogłębionych studiów biblijnych zalecamy sięgnięcie po drukowane polskie przekłady akademickie:
+- ks. Remigiusz Popowski, *Septuaginta, czyli Biblia Starego Testamentu wraz z księgami deuterokanonicznymi i apokryfami* (Vocatio),
+- prof. Michał Wojciechowski, *Apokryfy z Biblii greckiej* (Vocatio).
+
+Z perspektywy Kościoła katolickiego publikowane tu księgi należą do **apokryfów Starego Testamentu** (nie są księgami kanonicznymi ani natchnionymi).
+
+---
+
+## Architektura: `.tex` jako jedno źródło prawdy
+
+Jedynym źródłem treści dla każdej księgi jest plik LaTeX w katalogu `content/tex/` (np. `content/tex/3-machabejska.tex`) oparty na wspólnym szablonie `content/tex/apokryf.sty`.
+
+Na podstawie tego samego pliku `.tex`:
+1. **Strona WWW (Next.js 16)** parsuje wstęp, rozdziały, akapity, numery wersetów, wstawki greckie oraz przypisy za pomocą parsera w `src/lib/tex-parser.ts`.
+2. **Wydanie PDF** kompilowane jest lokalnie za pomocą `XeLaTeX` i umieszczane w `public/downloads/`.
+
+---
+
+## Uruchomienie lokalne
+
+### Strona WWW (Next.js)
+
+Wymagany Node.js 20+:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Aplikacja uruchomi się pod adresem `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Przed wypchnięciem zmian warto uruchomić:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint && npm run build
+```
 
-## Learn More
+### Kompilacja PDF (XeLaTeX)
 
-To learn more about Next.js, take a look at the following resources:
+Wymagana dystrybucja TeX (np. TeX Live lub MiKTeX) z silnikiem **XeLaTeX** oraz czcionkami `TeX Gyre Pagella` i `CMU Serif`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd content/tex
+xelatex 3-machabejska.tex
+xelatex 3-machabejska.tex
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Gotowy plik należy zapisać jako `public/downloads/3-machabejska-v1.0.pdf`.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Struktura katalogów
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+content/tex/            # Źródła ksiąg (.tex) i wspólny styl (apokryf.sty)
+public/downloads/       # Skompilowane wydania PDF
+src/
+  app/                  # Podstrony Next.js App Router, OG images, sitemap, robots
+  assets/fonts/         # Fonty TTF używane do generowania kart OpenGraph
+  components/           # Komponenty czytnika, nawigacji i motywu (Papier/Noc/System)
+  lib/                  # Parser .tex, katalog ksiąg, preferencje czytnika
+```
+
+---
+
+## Jak pomóc?
+
+Szczegółowe wskazówki znajdziesz w pliku [CONTRIBUTING.md](CONTRIBUTING.md). Każdą literówkę, zgrzyt stylistyczny czy uwagę filologiczną dotyczącą greckiego oryginału można zgłosić przez zakładkę **Issues** na GitHubie.
+
+---
+
+## Licencja
+
+- **Kod aplikacji** (`src/`): licencja [MIT](LICENSE).
+- **Teksty przekładów, wstępy i pliki `.tex`** (`content/` oraz PDF): udostępniane na licencji **CC BY 4.0** (swobodne kopiowanie, druk i rozpowszechnianie z podaniem źródła projektu).
