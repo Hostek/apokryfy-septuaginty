@@ -1,11 +1,13 @@
 import Link from "next/link"
-import { GITHUB_REPO_URL } from "@/lib/books"
+import { getPublishedBooks, GITHUB_REPO_URL } from "@/lib/books-catalog"
 import { ThemeSwitcher } from "./ThemeSwitcher"
 
 export function SiteHeader() {
+    const publishedBooks = getPublishedBooks()
+
     return (
         <header className="border-b border-border/80 bg-background/95 backdrop-blur-sm">
-            <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
+            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2.5 px-5 py-4 sm:px-8">
                 <Link
                     href="/"
                     className="group flex items-baseline gap-2.5 text-foreground transition-colors hover:text-accent"
@@ -18,14 +20,17 @@ export function SiteHeader() {
                     </span>
                 </Link>
 
-                <div className="flex items-center gap-3 sm:gap-5">
-                    <nav className="flex items-center gap-3.5 text-sm text-muted sm:gap-5">
-                        <Link
-                            href="/ksiegi/3-machabejska"
-                            className="transition-colors hover:text-foreground"
-                        >
-                            3 Machabejska
-                        </Link>
+                <div className="flex flex-wrap items-center gap-3 sm:gap-5">
+                    <nav className="flex flex-wrap items-center gap-3.5 text-sm text-muted sm:gap-5">
+                        {publishedBooks.map((book) => (
+                            <Link
+                                key={book.slug}
+                                href={`/ksiegi/${book.slug}`}
+                                className="transition-colors hover:text-foreground"
+                            >
+                                {book.shortTitle}
+                            </Link>
+                        ))}
                         <Link
                             href="/o-projekcie"
                             className="transition-colors hover:text-foreground"
